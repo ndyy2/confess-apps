@@ -143,8 +143,8 @@ async function markAsViewedSupabase(id: string): Promise<void> {
 
 // ===== PUBLIC API (Auto-detects Supabase or localStorage) =====
 
-export async function saveConfession(formData: ConfessionFormData): Promise<Confession> {
-    const id = generateId();
+export async function saveConfession(formData: ConfessionFormData, confessionId?: string): Promise<Confession> {
+    const id = confessionId || generateId();
     const confession: Confession = {
         id,
         recipientName: formData.recipientName,

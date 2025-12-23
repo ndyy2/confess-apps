@@ -96,6 +96,7 @@ export const MUSIC_PRESETS = [
     { id: 'romantic', label: '🎵 Romantic Piano', url: '/music/romantic.mp3' },
     { id: 'sweet', label: '🎶 Sweet Melody', url: '/music/sweet.mp3' },
     { id: 'dreamy', label: '✨ Dreamy Vibes', url: '/music/dreamy.mp3' },
+    { id: 'iwannabeyours', label: '💜 I Wanna Be Yours', url: '/music/iwannabeyours.mp3' },
 ] as const;
 
 // Display theme configurations

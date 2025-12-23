@@ -1,14 +1,24 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X, Palette, ImagePlus } from "lucide-react";
+import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X, Palette, ImagePlus, Loader2 } from "lucide-react";
 import type { ConfessionFormData, PhotoItem } from "@/types/confession";
 import { MUSIC_PRESETS, DISPLAY_THEMES } from "@/types/confession";
 import PhotoUploader from "@/components/PhotoUploader";
 
+// Generate unique ID for confession
+function generateId(): string {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let id = '';
+    for (let i = 0; i < 8; i++) {
+        id += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return id;
+}
+
 interface ConfessionFormProps {
-    onSubmit: (data: ConfessionFormData) => void;
+    onSubmit: (data: ConfessionFormData, confessionId: string) => void;
     onPreview: (data: ConfessionFormData) => void;
     isLoading?: boolean;
 }
@@ -31,6 +41,10 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
     const [errors, setErrors] = useState<Partial<Record<keyof ConfessionFormData, string>>>({});
     const [customMusicName, setCustomMusicName] = useState<string>("");
     const [musicMode, setMusicMode] = useState<"preset" | "upload">("preset");
+    const [isMusicUploading, setIsMusicUploading] = useState(false);
+
+    // Generate a unique confession ID for file uploads (stable across renders)
+    const confessionId = useMemo(() => generateId(), []);
 
     const MAX_MESSAGE_LENGTH = 500;
     const MAX_QUOTE_LENGTH = 150;
@@ -64,7 +78,7 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (validateForm()) {
-            onSubmit(formData);
+            onSubmit(formData, confessionId);
         }
     };
 
@@ -74,11 +88,11 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
         }
     };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             // Check file type
-            if (!file.type.match(/audio\/(mp3|mpeg|wav)/)) {
+            if (!file.type.match(/audio\/(mp3|mpeg|wav|x-wav)/)) {
                 alert("Please upload an MP3 or WAV file");
                 return;
             }
@@ -88,14 +102,40 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                 return;
             }
 
-            // Create object URL for the audio file
-            const audioUrl = URL.createObjectURL(file);
-            setFormData({
-                ...formData,
-                musicUrl: audioUrl,
-                musicType: "custom"
-            });
+            setIsMusicUploading(true);
             setCustomMusicName(file.name);
+
+            try {
+                const formDataUpload = new FormData();
+                formDataUpload.append('file', file);
+                formDataUpload.append('type', 'music');
+                formDataUpload.append('confessionId', confessionId);
+
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formDataUpload,
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.error || 'Gagal upload musik');
+                    setCustomMusicName('');
+                    return;
+                }
+
+                setFormData({
+                    ...formData,
+                    musicUrl: data.url,
+                    musicType: "custom"
+                });
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Gagal upload musik');
+                setCustomMusicName('');
+            } finally {
+                setIsMusicUploading(false);
+            }
         }
     };
 
@@ -236,6 +276,7 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                         photos={formData.photos || []}
                         onChange={(photos: PhotoItem[]) => setFormData({ ...formData, photos })}
                         maxPhotos={5}
+                        confessionId={confessionId}
                     />
                 </div>
             </div>
@@ -300,15 +341,23 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                     <div className="space-y-3">
                         {customMusicName ? (
                             <div className="flex items-center gap-3 p-4 bg-rose-50/50 rounded-xl">
-                                <Music size={20} className="text-rose-500" />
-                                <span className="flex-1 text-sm text-gray-700 truncate">{customMusicName}</span>
-                                <button
-                                    type="button"
-                                    onClick={clearCustomMusic}
-                                    className="p-1 rounded-full hover:bg-rose-100 transition-colors"
-                                >
-                                    <X size={18} className="text-gray-500" />
-                                </button>
+                                {isMusicUploading ? (
+                                    <Loader2 size={20} className="text-rose-500 animate-spin" />
+                                ) : (
+                                    <Music size={20} className="text-rose-500" />
+                                )}
+                                <span className="flex-1 text-sm text-gray-700 truncate">
+                                    {isMusicUploading ? `Uploading ${customMusicName}...` : customMusicName}
+                                </span>
+                                {!isMusicUploading && (
+                                    <button
+                                        type="button"
+                                        onClick={clearCustomMusic}
+                                        className="p-1 rounded-full hover:bg-rose-100 transition-colors"
+                                    >
+                                        <X size={18} className="text-gray-500" />
+                                    </button>
+                                )}
                             </div>
                         ) : (
                             <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-rose-200 rounded-xl cursor-pointer hover:border-rose-400 hover:bg-rose-50/30 transition-all">

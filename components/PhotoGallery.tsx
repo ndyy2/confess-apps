@@ -8,6 +8,12 @@ interface PhotoGalleryProps {
     theme?: "elegant" | "floral" | "vintage" | "futuristic";
 }
 
+// Seeded pseudo-random for deterministic values
+const seededRandom = (seed: number) => {
+    const x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+};
+
 // Frame styles with CSS clip-paths and styling
 const FramedPhoto = ({
     photo,
@@ -58,7 +64,13 @@ const FramedPhoto = ({
     };
 
     const frameStyle = getFrameStyle(photo.frame);
-    const rotation = frameStyle.rotation || 0;
+    const baseRotation = frameStyle.rotation || 0;
+
+    // Random floating position based on index (seeded random for consistency)
+    const randomX = seededRandom(index + 100) * 30 - 15; // -15 to 15
+    const randomY = seededRandom(index + 200) * 20 - 10; // -10 to 10
+    const floatDuration = 3 + seededRandom(index + 300) * 2; // 3-5 seconds
+    const floatDelay = seededRandom(index + 400) * 2; // 0-2 seconds delay
 
     // Theme-specific styling
     const themeStyles = {
@@ -70,20 +82,26 @@ const FramedPhoto = ({
 
     return (
         <motion.div
-            initial={{ scale: 0, rotate: -10 }}
-            animate={{ scale: 1, rotate: rotation }}
-            transition={{
-                type: "spring",
-                stiffness: 200,
-                damping: 15,
-                delay: index * 0.15
+            initial={{ scale: 0, rotate: -10, x: 0, y: 0 }}
+            animate={{
+                scale: 1,
+                rotate: baseRotation,
+                x: [0, randomX, -randomX * 0.5, randomX * 0.7, 0],
+                y: [0, randomY, -randomY * 0.7, randomY * 0.5, 0],
             }}
-            whileHover={{ scale: 1.1, rotate: 0, zIndex: 10 }}
-            className={`relative ${themeStyles[theme as keyof typeof themeStyles] || themeStyles.elegant}`}
+            transition={{
+                scale: { type: "spring", stiffness: 200, damping: 15, delay: index * 0.15 },
+                rotate: { type: "spring", stiffness: 200, damping: 15, delay: index * 0.15 },
+                x: { duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: floatDelay },
+                y: { duration: floatDuration * 0.8, repeat: Infinity, ease: "easeInOut", delay: floatDelay },
+            }}
+            whileHover={{ scale: 1.15, rotate: 0, zIndex: 10 }}
+            className={`relative cursor-pointer ${themeStyles[theme as keyof typeof themeStyles] || themeStyles.elegant}`}
         >
             {/* Polaroid wrapper */}
             {photo.frame === "polaroid" ? (
                 <div className="bg-white p-2 pb-8 shadow-xl rounded-sm transform hover:shadow-2xl transition-shadow">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={photo.url}
                         alt={`Photo ${index + 1}`}
@@ -99,6 +117,7 @@ const FramedPhoto = ({
                     className={`${frameStyle.className} overflow-hidden`}
                     style={frameStyle.clipPath ? { clipPath: frameStyle.clipPath } : undefined}
                 >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={photo.url}
                         alt={`Photo ${index + 1}`}
@@ -110,20 +129,29 @@ const FramedPhoto = ({
             {/* Decorative elements based on frame */}
             {photo.frame === "heart" && (
                 <motion.span
-                    className="absolute -top-1 -right-1 text-lg"
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
+                    className="absolute -top-2 -right-2 text-xl"
+                    animate={{ scale: [1, 1.3, 1], rotate: [0, 15, -15, 0] }}
+                    transition={{ duration: 2, repeat: Infinity }}
                 >
                     💕
                 </motion.span>
             )}
             {photo.frame === "flower" && (
                 <motion.span
-                    className="absolute -bottom-1 -right-1 text-lg"
-                    animate={{ rotate: [0, 10, -10, 0] }}
-                    transition={{ duration: 3, repeat: Infinity }}
+                    className="absolute -bottom-2 -right-2 text-xl"
+                    animate={{ rotate: [0, 360] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                 >
                     🌸
+                </motion.span>
+            )}
+            {photo.frame === "sticker" && (
+                <motion.span
+                    className="absolute -top-1 -left-1 text-sm"
+                    animate={{ scale: [0.8, 1.1, 0.8] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                    ✨
                 </motion.span>
             )}
         </motion.div>
@@ -134,8 +162,8 @@ export default function PhotoGallery({ photos, theme = "elegant" }: PhotoGallery
     if (!photos || photos.length === 0) return null;
 
     return (
-        <div className="w-full">
-            <div className="flex flex-wrap justify-center gap-4 py-4">
+        <div className="w-full py-4">
+            <div className="flex flex-wrap justify-center items-center gap-6 min-h-[120px]">
                 {photos.map((photo, index) => (
                     <FramedPhoto
                         key={index}
@@ -148,3 +176,4 @@ export default function PhotoGallery({ photos, theme = "elegant" }: PhotoGallery
         </div>
     );
 }
+

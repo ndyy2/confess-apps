@@ -59,11 +59,11 @@ export default function CreatorPage() {
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (data: ConfessionFormData) => {
+  const handleSubmit = async (data: ConfessionFormData, confessionId: string) => {
     setIsLoading(true);
 
     try {
-      const confession = await saveConfession(data);
+      const confession = await saveConfession(data, confessionId);
       const url = getShareableUrl(confession.id);
       setGeneratedUrl(url);
     } catch (error) {
