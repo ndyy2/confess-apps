@@ -30,6 +30,7 @@ CREATE TABLE confessions (
   music_type TEXT,
   whatsapp_number TEXT,
   whatsapp_reply_text TEXT,
+  photos JSONB,  -- Array of photo items: [{url, frame}]
   created_at TIMESTAMP DEFAULT NOW(),
   viewed_at TIMESTAMP
 );
@@ -92,3 +93,12 @@ WITH CHECK (true);
 ## Verification
 
 After setup, the app will automatically use Supabase instead of localStorage!
+
+## Migration (For Existing Tables)
+
+If you already have the table and need to add the photos column, run:
+
+```sql
+-- Add photos column to existing table
+ALTER TABLE confessions ADD COLUMN IF NOT EXISTS photos JSONB;
+```

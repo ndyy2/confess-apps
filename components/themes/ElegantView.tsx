@@ -5,6 +5,7 @@ import { FaHeart, FaFeather, FaQuoteLeft, FaQuoteRight } from "react-icons/fa";
 import { BsStars } from "react-icons/bs";
 import { RiSparklingFill } from "react-icons/ri";
 import type { Confession } from "@/types/confession";
+import PhotoGallery from "@/components/PhotoGallery";
 
 interface ElegantViewProps {
     confession: Confession;
@@ -139,6 +140,18 @@ export default function ElegantView({ confession, typedMessage, isTyping }: Eleg
                         )}
                     </p>
                 </motion.div>
+
+                {/* Photo Gallery */}
+                {confession.photos && confession.photos.length > 0 && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.7 }}
+                        className="mt-8"
+                    >
+                        <PhotoGallery photos={confession.photos} theme="elegant" />
+                    </motion.div>
+                )}
 
                 {/* Sender */}
                 <motion.div

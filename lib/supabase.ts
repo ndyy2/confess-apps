@@ -31,6 +31,7 @@ export interface SupabaseConfession {
     music_type: string | null
     whatsapp_number: string | null
     whatsapp_reply_text: string | null
+    photos: string | null  // JSON string of PhotoItem[]
     created_at: string
     viewed_at: string | null
 }

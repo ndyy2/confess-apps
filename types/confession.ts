@@ -1,5 +1,11 @@
 // Confession data types
 export type DisplayTheme = 'elegant' | 'floral' | 'vintage' | 'futuristic'
+export type PhotoFrame = 'heart' | 'sticker' | 'polaroid' | 'rounded' | 'flower'
+
+export interface PhotoItem {
+    url: string;
+    frame: PhotoFrame;
+}
 
 export interface Confession {
     id: string;
@@ -13,6 +19,7 @@ export interface Confession {
     musicType?: 'preset' | 'custom';
     whatsappNumber?: string;
     whatsappReplyText?: string;
+    photos?: PhotoItem[];
     createdAt: number;
     viewedAt?: number;
 }
@@ -28,7 +35,42 @@ export interface ConfessionFormData {
     musicType?: 'preset' | 'custom';
     whatsappNumber?: string;
     whatsappReplyText?: string;
+    photos?: PhotoItem[];
 }
+
+// Photo frame configurations
+export const PHOTO_FRAMES = {
+    heart: {
+        id: 'heart',
+        name: 'Heart Shape',
+        icon: '❤️',
+        description: 'Romantic heart cutout',
+    },
+    sticker: {
+        id: 'sticker',
+        name: 'Sticker Style',
+        icon: '🎨',
+        description: 'Tilted with shadow',
+    },
+    polaroid: {
+        id: 'polaroid',
+        name: 'Polaroid',
+        icon: '📷',
+        description: 'Classic photo frame',
+    },
+    rounded: {
+        id: 'rounded',
+        name: 'Soft Rounded',
+        icon: '⭕',
+        description: 'Smooth corners',
+    },
+    flower: {
+        id: 'flower',
+        name: 'Flower Shape',
+        icon: '🌸',
+        description: 'Floral cutout',
+    },
+} as const;
 
 export const THEME_COLORS = {
     blush: {

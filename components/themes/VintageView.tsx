@@ -5,6 +5,7 @@ import { FaHeart, FaFeatherAlt, FaPenFancy, FaStamp } from "react-icons/fa";
 import { GiWaxSeal, GiScrollQuill, GiOldKing } from "react-icons/gi";
 import { BsEnvelopePaperHeart } from "react-icons/bs";
 import type { Confession } from "@/types/confession";
+import PhotoGallery from "@/components/PhotoGallery";
 
 interface VintageViewProps {
     confession: Confession;
@@ -171,6 +172,18 @@ export default function VintageView({ confession, typedMessage, isTyping }: Vint
                         <span className="mx-3 text-amber-600">✦</span>
                         <div className="h-px bg-gradient-to-r from-transparent via-amber-600 to-transparent flex-1 max-w-[80px]" />
                     </div>
+
+                    {/* Photo Gallery */}
+                    {confession.photos && confession.photos.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 1 }}
+                            className="my-6"
+                        >
+                            <PhotoGallery photos={confession.photos} theme="vintage" />
+                        </motion.div>
+                    )}
 
                     {/* Sender */}
                     <motion.div

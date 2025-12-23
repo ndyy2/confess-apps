@@ -5,6 +5,7 @@ import { FaHeart, FaLeaf } from "react-icons/fa";
 import { GiFlowerPot, GiRose, GiSunflower } from "react-icons/gi";
 import { PiFlowerLotusFill, PiSparkle } from "react-icons/pi";
 import type { Confession } from "@/types/confession";
+import PhotoGallery from "@/components/PhotoGallery";
 
 interface FloralViewProps {
     confession: Confession;
@@ -196,6 +197,18 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
                             )}
                         </p>
                     </motion.div>
+
+                    {/* Photo Gallery */}
+                    {confession.photos && confession.photos.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.7 }}
+                            className="mt-6"
+                        >
+                            <PhotoGallery photos={confession.photos} theme="floral" />
+                        </motion.div>
+                    )}
 
                     {/* Sender with heart decoration */}
                     <motion.div

@@ -2,9 +2,10 @@
 
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X, Palette } from "lucide-react";
-import type { ConfessionFormData } from "@/types/confession";
+import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X, Palette, ImagePlus } from "lucide-react";
+import type { ConfessionFormData, PhotoItem } from "@/types/confession";
 import { MUSIC_PRESETS, DISPLAY_THEMES } from "@/types/confession";
+import PhotoUploader from "@/components/PhotoUploader";
 
 interface ConfessionFormProps {
     onSubmit: (data: ConfessionFormData) => void;
@@ -25,6 +26,7 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
         musicType: "preset",
         whatsappNumber: "",
         whatsappReplyText: "",
+        photos: [],
     });
     const [errors, setErrors] = useState<Partial<Record<keyof ConfessionFormData, string>>>({});
     const [customMusicName, setCustomMusicName] = useState<string>("");
@@ -220,6 +222,22 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                     placeholder="A romantic quote to set the mood..."
                     className={inputClasses}
                 />
+            </div>
+
+            {/* Photo Upload */}
+            <div>
+                <label className={labelClasses}>
+                    <ImagePlus size={16} />
+                    <span>Photos</span>
+                    <span className="text-xs text-gray-400 font-normal">(Optional, max 5)</span>
+                </label>
+                <div className="bg-white/30 rounded-2xl p-4">
+                    <PhotoUploader
+                        photos={formData.photos || []}
+                        onChange={(photos: PhotoItem[]) => setFormData({ ...formData, photos })}
+                        maxPhotos={5}
+                    />
+                </div>
             </div>
 
             {/* Music Selection */}

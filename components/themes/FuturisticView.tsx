@@ -7,6 +7,7 @@ import { BsLightningChargeFill } from "react-icons/bs";
 import { RiAliensFill, RiSpaceShipFill } from "react-icons/ri";
 import { IoMdPlanet } from "react-icons/io";
 import type { Confession } from "@/types/confession";
+import PhotoGallery from "@/components/PhotoGallery";
 
 interface FuturisticViewProps {
     confession: Confession;
@@ -229,6 +230,18 @@ export default function FuturisticView({ confession, typedMessage, isTyping }: F
                             )}
                         </p>
                     </motion.div>
+
+                    {/* Photo Gallery */}
+                    {confession.photos && confession.photos.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.7 }}
+                            className="my-6"
+                        >
+                            <PhotoGallery photos={confession.photos} theme="futuristic" />
+                        </motion.div>
+                    )}
 
                     {/* Sender */}
                     <motion.div

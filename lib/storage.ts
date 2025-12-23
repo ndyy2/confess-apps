@@ -1,5 +1,5 @@
 // Storage utilities - supports both Supabase and localStorage
-import type { Confession, ConfessionFormData } from "@/types/confession";
+import type { Confession, ConfessionFormData, PhotoItem } from "@/types/confession";
 import { supabase, isSupabaseConfigured, type SupabaseConfession } from "./supabase";
 
 const STORAGE_KEY = "heartwhisper_confessions";
@@ -16,6 +16,16 @@ function generateId(): string {
 
 // Convert Supabase format to app format
 function fromSupabase(data: SupabaseConfession): Confession {
+    // Parse photos from JSON string
+    let photos: PhotoItem[] | undefined;
+    if (data.photos) {
+        try {
+            photos = JSON.parse(data.photos);
+        } catch {
+            photos = undefined;
+        }
+    }
+
     return {
         id: data.id,
         recipientName: data.recipient_name,
@@ -28,6 +38,7 @@ function fromSupabase(data: SupabaseConfession): Confession {
         musicType: data.music_type as 'preset' | 'custom' | undefined,
         whatsappNumber: data.whatsapp_number || undefined,
         whatsappReplyText: data.whatsapp_reply_text || undefined,
+        photos,
         createdAt: new Date(data.created_at).getTime(),
         viewedAt: data.viewed_at ? new Date(data.viewed_at).getTime() : undefined,
     };
@@ -47,6 +58,7 @@ function toSupabase(confession: Confession): Omit<SupabaseConfession, 'created_a
         music_type: confession.musicType ?? null,
         whatsapp_number: confession.whatsappNumber ?? null,
         whatsapp_reply_text: confession.whatsappReplyText ?? null,
+        photos: confession.photos ? JSON.stringify(confession.photos) : null,
         created_at: new Date(confession.createdAt).toISOString(),
         viewed_at: confession.viewedAt ? new Date(confession.viewedAt).toISOString() : null,
     };
@@ -145,6 +157,7 @@ export async function saveConfession(formData: ConfessionFormData): Promise<Conf
         musicType: formData.musicType,
         whatsappNumber: formData.whatsappNumber,
         whatsappReplyText: formData.whatsappReplyText,
+        photos: formData.photos,
         createdAt: Date.now(),
     };
 
