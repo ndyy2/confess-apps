@@ -1,9 +1,10 @@
 // src/config/content.js
 export const data = {
-    nickname: "imud",
+    nickname: "you imud",
     message: "Aku mau ngomong sesuatu.",
-    subMessage: "Kalau kamu nggak keberatan, aku pengin kita jalanin ini bareng ke depannya.",
-    whatsappNumber: "628123456789",
+    subMessage: "Aku ada rasa suka ke kamu ygy.",
+    whatsappMessage: "Mww",
+    whatsappNumber: "6283115288528",
     celebrationText: "Makasih ya.",
     musicUrl: "/music/romantic.mp3",
 };

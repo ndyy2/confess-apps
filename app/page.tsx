@@ -636,7 +636,7 @@ export default function Home() {
                 </p>
 
                 <motion.a
-                  href={`https://wa.me/${data.whatsappNumber}?text=Hai!%20Aku%20mau%20kok%20jadi%20pasanganmu!%20%F0%9F%92%96`}
+                  href={`https://wa.me/${data.whatsappNumber}?text=${data.whatsappMessage}`}
                   target="_blank"
                   rel="noreferrer"
                   whileHover={{ scale: 1.03, y: -3 }}
