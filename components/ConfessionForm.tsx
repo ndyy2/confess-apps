@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X, Palette, ImagePlus, Loader2 } from "lucide-react";
 import type { ConfessionFormData, PhotoItem } from "@/types/confession";

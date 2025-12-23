@@ -13,22 +13,22 @@ interface FloralViewProps {
     isTyping: boolean;
 }
 
-// Enhanced floating petals with better physics
+// Enhanced floating petals with varied sizes and colors
 const FloatingPetals = () => {
-    // Seeded pseudo-random for deterministic values
     const seededRandom = (seed: number) => {
         const x = Math.sin(seed * 12.9898) * 43758.5453;
         return x - Math.floor(x);
     };
 
-    const petals = Array.from({ length: 15 }).map((_, i) => ({
+    const petals = Array.from({ length: 18 }).map((_, i) => ({
         id: i,
-        emoji: ["🌸", "🌺", "🌼", "🌻", "💮", "🌷"][i % 6],
+        emoji: ["🌸", "🌺", "🌼", "🌻", "💮", "🌷", "🏵️", "💐"][i % 8],
         x: seededRandom(i + 1) * 100,
-        delay: i * 0.4,
-        duration: 10 + seededRandom(i + 10) * 6,
-        size: 16 + seededRandom(i + 20) * 16,
-        wobbleX: (seededRandom(i + 30) - 0.5) * 60,
+        delay: i * 0.35,
+        duration: 12 + seededRandom(i + 10) * 8,
+        size: 14 + seededRandom(i + 20) * 18,
+        wobbleX: (seededRandom(i + 30) - 0.5) * 80,
+        opacity: 0.35 + seededRandom(i + 40) * 0.3,
     }));
 
     return (
@@ -36,21 +36,23 @@ const FloatingPetals = () => {
             {petals.map((petal) => (
                 <motion.div
                     key={petal.id}
-                    className="absolute opacity-50"
+                    className="absolute"
                     style={{
                         left: `${petal.x}%`,
                         fontSize: petal.size,
+                        opacity: petal.opacity,
+                        filter: 'drop-shadow(0 2px 4px rgba(244, 114, 182, 0.2))'
                     }}
                     initial={{ top: "-10%", rotate: 0, x: 0 }}
                     animate={{
-                        top: "110%",
+                        top: "115%",
                         rotate: [0, 180, 360],
                         x: [0, petal.wobbleX, -petal.wobbleX, 0],
                     }}
                     transition={{
                         top: { duration: petal.duration, delay: petal.delay, repeat: Infinity, ease: "linear" },
-                        rotate: { duration: petal.duration * 0.8, delay: petal.delay, repeat: Infinity, ease: "linear" },
-                        x: { duration: petal.duration * 0.5, delay: petal.delay, repeat: Infinity, ease: "easeInOut" },
+                        rotate: { duration: petal.duration * 0.75, delay: petal.delay, repeat: Infinity, ease: "linear" },
+                        x: { duration: petal.duration * 0.4, delay: petal.delay, repeat: Infinity, ease: "easeInOut" },
                     }}
                 >
                     {petal.emoji}
@@ -60,13 +62,13 @@ const FloatingPetals = () => {
     );
 };
 
-// Decorative corner flowers
+// Enhanced decorative corner flowers
 const FlowerCorner = ({ position }: { position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' }) => {
     const positionClasses = {
-        'top-left': 'top-2 left-2',
-        'top-right': 'top-2 right-2',
-        'bottom-left': 'bottom-2 left-2',
-        'bottom-right': 'bottom-2 right-2',
+        'top-left': 'top-3 left-3',
+        'top-right': 'top-3 right-3',
+        'bottom-left': 'bottom-3 left-3',
+        'bottom-right': 'bottom-3 right-3',
     };
 
     const icons = [GiRose, GiSunflower, PiFlowerLotusFill, GiFlowerPot];
@@ -74,12 +76,13 @@ const FlowerCorner = ({ position }: { position: 'top-left' | 'top-right' | 'bott
 
     return (
         <motion.div
-            className={`absolute ${positionClasses[position]} text-3xl text-pink-400/60`}
+            className={`absolute ${positionClasses[position]} text-3xl text-pink-400/50`}
             animate={{
-                rotate: [0, 5, -5, 0],
+                rotate: [0, 8, -8, 0],
                 scale: [1, 1.1, 1],
             }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            style={{ filter: 'drop-shadow(0 2px 4px rgba(244, 114, 182, 0.25))' }}
         >
             <Icon />
         </motion.div>
@@ -89,26 +92,35 @@ const FlowerCorner = ({ position }: { position: 'top-left' | 'top-right' | 'bott
 export default function FloralView({ confession, typedMessage, isTyping }: FloralViewProps) {
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 25 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 80, damping: 20 }}
+            transition={{ type: "spring", stiffness: 70, damping: 18 }}
             className="w-full max-w-2xl mx-4 relative"
         >
             <FloatingPetals />
 
-            {/* Enhanced Floral Card */}
+            {/* Premium Floral Card */}
             <div
-                className="relative p-8 sm:p-12 rounded-[2rem] overflow-hidden"
+                className="relative p-10 sm:p-14 rounded-[2.5rem] overflow-hidden"
                 style={{
-                    background: 'linear-gradient(135deg, #fff9fb 0%, #ffe4f0 30%, #fce7f3 60%, #fff9fb 100%)',
+                    background: 'linear-gradient(140deg, #fffbfc 0%, #ffeff5 25%, #fce7f3 55%, #fff5f8 100%)',
                     boxShadow: `
-            0 20px 60px rgba(255, 182, 193, 0.35),
-            0 8px 25px rgba(0, 0, 0, 0.08),
-            inset 0 1px 0 rgba(255, 255, 255, 0.9)
-          `,
-                    border: '2px solid rgba(255, 182, 193, 0.4)',
+                        0 30px 80px rgba(244, 114, 182, 0.2),
+                        0 12px 35px rgba(0, 0, 0, 0.06),
+                        inset 0 1px 0 rgba(255, 255, 255, 1),
+                        inset 0 -2px 0 rgba(255, 182, 193, 0.2)
+                    `,
+                    border: '2px solid rgba(255, 182, 193, 0.35)',
                 }}
             >
+                {/* Vignette effect */}
+                <div
+                    className="absolute inset-0 pointer-events-none rounded-[2.5rem]"
+                    style={{
+                        background: 'radial-gradient(ellipse at center, transparent 50%, rgba(255, 182, 193, 0.15) 100%)',
+                    }}
+                />
+
                 {/* Decorative flower corners */}
                 <FlowerCorner position="top-left" />
                 <FlowerCorner position="top-right" />
@@ -119,58 +131,58 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
                 <div
                     className="absolute inset-0 pointer-events-none"
                     style={{
-                        background: 'radial-gradient(circle at 50% 30%, rgba(255, 182, 193, 0.3) 0%, transparent 60%)',
+                        background: 'radial-gradient(circle at 50% 25%, rgba(255, 182, 193, 0.35) 0%, transparent 55%)',
                     }}
                 />
 
                 {/* Sparkle decorations */}
                 <motion.div
-                    className="absolute top-8 left-1/4 text-yellow-400/70"
-                    animate={{ scale: [0.8, 1.2, 0.8], opacity: [0.5, 1, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
+                    className="absolute top-10 left-1/4 text-yellow-400/60"
+                    animate={{ scale: [0.8, 1.3, 0.8], opacity: [0.4, 0.9, 0.4], rotate: [0, 180, 360] }}
+                    transition={{ duration: 2.5, repeat: Infinity }}
                 >
-                    <PiSparkle size={20} />
+                    <PiSparkle size={22} />
                 </motion.div>
                 <motion.div
-                    className="absolute top-12 right-1/4 text-yellow-400/70"
-                    animate={{ scale: [1.2, 0.8, 1.2], opacity: [1, 0.5, 1] }}
-                    transition={{ duration: 2, repeat: Infinity, delay: 1 }}
+                    className="absolute top-14 right-1/4 text-yellow-400/60"
+                    animate={{ scale: [1.2, 0.8, 1.2], opacity: [0.9, 0.4, 0.9], rotate: [360, 180, 0] }}
+                    transition={{ duration: 2.5, repeat: Infinity, delay: 1.2 }}
                 >
-                    <PiSparkle size={16} />
+                    <PiSparkle size={18} />
                 </motion.div>
 
                 <div className="relative z-10">
                     {/* Recipient Name with flower decoration */}
                     <motion.div
-                        initial={{ opacity: 0, y: -15 }}
+                        initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="text-center mb-6"
+                        transition={{ delay: 0.25 }}
+                        className="text-center mb-8"
                     >
                         <motion.div
-                            className="inline-flex items-center gap-2 mb-3"
+                            className="inline-flex items-center gap-3 mb-4"
                             animate={{ rotate: [0, 3, -3, 0] }}
-                            transition={{ duration: 4, repeat: Infinity }}
+                            transition={{ duration: 5, repeat: Infinity }}
                         >
-                            <FaLeaf className="text-green-400 text-lg" />
-                            <span className="text-4xl">💐</span>
-                            <FaLeaf className="text-green-400 text-lg transform scale-x-[-1]" />
+                            <FaLeaf className="text-green-400/70 text-xl" style={{ filter: 'drop-shadow(0 1px 2px rgba(34, 197, 94, 0.3))' }} />
+                            <span className="text-5xl" style={{ filter: 'drop-shadow(0 2px 4px rgba(244, 114, 182, 0.3))' }}>💐</span>
+                            <FaLeaf className="text-green-400/70 text-xl transform scale-x-[-1]" style={{ filter: 'drop-shadow(0 1px 2px rgba(34, 197, 94, 0.3))' }} />
                         </motion.div>
-                        <h2 className="text-3xl sm:text-4xl font-cursive font-bold bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 bg-clip-text text-transparent">
+                        <h2 className="text-4xl sm:text-5xl font-cursive font-bold text-gradient-floral">
                             For {confession.recipientName}
                         </h2>
                     </motion.div>
 
                     {/* Decorative divider */}
-                    <div className="flex items-center justify-center gap-3 mb-6">
-                        <div className="h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent flex-1 max-w-[80px]" />
+                    <div className="flex items-center justify-center gap-4 mb-8">
+                        <div className="h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent flex-1 max-w-[100px]" />
                         <motion.div
                             animate={{ rotate: 360 }}
-                            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
                         >
-                            <PiFlowerLotusFill className="text-pink-400 text-xl" />
+                            <PiFlowerLotusFill className="text-pink-400 text-2xl" style={{ filter: 'drop-shadow(0 1px 3px rgba(236, 72, 153, 0.4))' }} />
                         </motion.div>
-                        <div className="h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent flex-1 max-w-[80px]" />
+                        <div className="h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent flex-1 max-w-[100px]" />
                     </div>
 
                     {/* Quote */}
@@ -178,10 +190,10 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ delay: 0.4 }}
-                            className="text-center mb-6"
+                            transition={{ delay: 0.45 }}
+                            className="text-center mb-8"
                         >
-                            <p className="text-pink-500/80 italic text-sm font-medium">&quot;{confession.quote}&quot;</p>
+                            <p className="text-pink-500/75 italic text-sm font-medium tracking-wide">&quot;{confession.quote}&quot;</p>
                         </motion.div>
                     )}
 
@@ -189,14 +201,14 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 0.6 }}
-                        className="min-h-[150px] sm:min-h-[180px] flex items-center justify-center my-6 px-4"
+                        transition={{ delay: 0.65 }}
+                        className="min-h-[170px] sm:min-h-[200px] flex items-center justify-center my-8 px-4"
                     >
-                        <p className="text-xl sm:text-2xl text-gray-700 leading-relaxed text-center font-cursive">
+                        <p className="text-xl sm:text-2xl text-gray-700 leading-[1.9] text-center font-cursive">
                             {isTyping ? typedMessage : confession.message}
                             {isTyping && (
                                 <motion.span
-                                    className="inline-block w-0.5 h-5 bg-pink-400 ml-1 align-middle"
+                                    className="inline-block w-0.5 h-6 bg-pink-400 ml-1 align-middle"
                                     animate={{ opacity: [1, 0] }}
                                     transition={{ duration: 0.6, repeat: Infinity }}
                                 />
@@ -207,9 +219,9 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
                     {/* Photo Gallery */}
                     {confession.photos && confession.photos.length > 0 && (
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 25 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.7 }}
+                            transition={{ delay: 0.75 }}
                             className="mt-6"
                         >
                             <PhotoGallery photos={confession.photos} theme="floral" />
@@ -218,24 +230,24 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
 
                     {/* Sender with heart decoration */}
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.8 }}
-                        className="text-center mt-6 pt-4 border-t border-pink-200/50"
+                        transition={{ delay: 0.85 }}
+                        className="text-center mt-10 pt-6 border-t border-pink-200/40"
                     >
-                        <div className="flex items-center justify-center gap-3 text-pink-500">
+                        <div className="flex items-center justify-center gap-4 text-pink-500">
                             <motion.div
-                                animate={{ scale: [1, 1.2, 1] }}
+                                animate={{ scale: [1, 1.25, 1] }}
                                 transition={{ duration: 1.5, repeat: Infinity }}
                             >
-                                <FaHeart className="text-rose-400" />
+                                <FaHeart className="text-rose-400" style={{ filter: 'drop-shadow(0 1px 3px rgba(244, 63, 94, 0.4))' }} />
                             </motion.div>
-                            <span className="text-sm font-medium">With love, {confession.senderInitials}</span>
+                            <span className="text-sm font-medium tracking-wide">With love, {confession.senderInitials}</span>
                             <motion.div
-                                animate={{ scale: [1.2, 1, 1.2] }}
+                                animate={{ scale: [1.25, 1, 1.25] }}
                                 transition={{ duration: 1.5, repeat: Infinity }}
                             >
-                                <FaHeart className="text-rose-400" />
+                                <FaHeart className="text-rose-400" style={{ filter: 'drop-shadow(0 1px 3px rgba(244, 63, 94, 0.4))' }} />
                             </motion.div>
                         </div>
                     </motion.div>

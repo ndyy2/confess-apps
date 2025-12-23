@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { uploadToStorage, isSupabaseConfigured } from '@/lib/supabase';
 
 // Generate unique ID for confession if not provided
 function generateId(): string {
@@ -18,6 +19,22 @@ function generateFilename(originalName: string): string {
     const timestamp = Date.now();
     const random = Math.random().toString(36).substring(2, 8);
     return `${timestamp}_${random}${ext}`;
+}
+
+// Save file to local filesystem (fallback)
+async function saveToLocal(
+    confessionId: string,
+    type: string,
+    filename: string,
+    buffer: Buffer
+): Promise<string> {
+    const uploadDir = path.join(process.cwd(), 'public', 'confess', confessionId, type);
+    await mkdir(uploadDir, { recursive: true });
+
+    const filePath = path.join(uploadDir, filename);
+    await writeFile(filePath, buffer);
+
+    return `/confess/${confessionId}/${type}/${filename}`;
 }
 
 export async function POST(request: NextRequest) {
@@ -78,27 +95,40 @@ export async function POST(request: NextRequest) {
             confessionId = generateId();
         }
 
-        // Create directory structure
-        const uploadDir = path.join(process.cwd(), 'public', 'confess', confessionId, type);
-        await mkdir(uploadDir, { recursive: true });
-
         // Generate unique filename
         const filename = generateFilename(file.name);
-        const filePath = path.join(uploadDir, filename);
 
-        // Write file
+        // Get file buffer
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
-        await writeFile(filePath, buffer);
 
-        // Return the public URL path
-        const publicUrl = `/confess/${confessionId}/${type}/${filename}`;
+        let publicUrl: string;
+        let storageType: 'supabase' | 'local' = 'local';
+
+        // Try Supabase Storage first
+        if (isSupabaseConfigured()) {
+            const storagePath = `${confessionId}/${type}/${filename}`;
+            const { url, error } = await uploadToStorage(storagePath, buffer, file.type);
+
+            if (url && !error) {
+                publicUrl = url;
+                storageType = 'supabase';
+            } else {
+                // Fall back to local storage
+                console.warn('Supabase upload failed, falling back to local:', error);
+                publicUrl = await saveToLocal(confessionId, type, filename, buffer);
+            }
+        } else {
+            // Supabase not configured, use local storage
+            publicUrl = await saveToLocal(confessionId, type, filename, buffer);
+        }
 
         return NextResponse.json({
             success: true,
             url: publicUrl,
             confessionId,
             filename,
+            storageType,
         });
 
     } catch (error) {

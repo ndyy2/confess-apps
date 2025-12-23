@@ -19,7 +19,7 @@ export default function SecurityGate({ children }: SecurityGateProps) {
         if (typeof window === "undefined") return false;
         return sessionStorage.getItem(SESSION_KEY) === "true";
     });
-    const [isLoading, setIsLoading] = useState(() => {
+    const [isLoading] = useState(() => {
         if (typeof window === "undefined") return true;
         return false; // If we can check sessionStorage, we're not loading
     });

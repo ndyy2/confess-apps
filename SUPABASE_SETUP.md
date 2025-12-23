@@ -90,9 +90,41 @@ USING (true)
 WITH CHECK (true);
 ```
 
+## Step 6: Create Storage Bucket (For File Uploads)
+
+1. Go to **Storage** in the sidebar
+2. Click **New Bucket**
+3. Fill in:
+   - **Name**: `confessions`
+   - **Public bucket**: ✅ Enabled (required for files to be accessible)
+4. Click **Create bucket**
+
+### Set Storage Policy
+
+In SQL Editor, run:
+
+```sql
+-- Enable public access to the confessions bucket
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('confessions', 'confessions', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- Allow anyone to upload files
+CREATE POLICY "Allow public uploads"
+ON storage.objects FOR INSERT
+WITH CHECK (bucket_id = 'confessions');
+
+-- Allow anyone to read/download files
+CREATE POLICY "Allow public access"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'confessions');
+```
+
 ## Verification
 
 After setup, the app will automatically use Supabase instead of localStorage!
+
+**File uploads**: When Supabase is configured, images and music will be stored in Supabase Storage. If not configured, files are saved locally.
 
 ## Migration (For Existing Tables)
 
