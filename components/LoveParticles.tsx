@@ -69,8 +69,8 @@ export default function LoveParticles() {
                     animate={{
                         y: -(window.innerHeight * 1.2),
                         opacity: [1, 1, 0],
-                        rotate: particle.rotation + (Math.random() > 0.5 ? 180 : -180),
-                        x: (Math.random() - 0.5) * 200
+                        rotate: particle.rotation + (particle.id % 2 === 0 ? 180 : -180),
+                        x: ((particle.id % 10) / 10 - 0.5) * 200
                     }}
                     transition={{
                         duration: particle.duration,

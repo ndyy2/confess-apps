@@ -1,5 +1,5 @@
 "use client";
-import { motion, AnimatePresence, useAnimation } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useCallback, useEffect } from "react";
 
 interface TrailParticle {
@@ -17,7 +17,6 @@ export default function RunningButton() {
     const [trails, setTrails] = useState<TrailParticle[]>([]);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const controls = useAnimation();
 
     // Reset loop to ensure it doesn't get lost
     useEffect(() => {
@@ -40,7 +39,7 @@ export default function RunningButton() {
         return messages[runCount % messages.length];
     };
 
-    const moveButton = useCallback((e: any) => {
+    const moveButton = useCallback((e: React.MouseEvent | React.TouchEvent) => {
         if (isHidden) return;
 
         // 20% Chance to trigger "Ghost Mode" (Disappear)
@@ -58,13 +57,11 @@ export default function RunningButton() {
 
         // --- SMART EVASION LOGIC ---
         // Calculate vector from mouse/touch to button center to move OPPOSITE
-        let clientX, clientY;
-        if (e.type === 'touchstart' || e.type === 'touchmove') {
-            clientX = e.touches[0].clientX;
-            clientY = e.touches[0].clientY;
+        // Get event coordinates (not used in current implementation but available if needed)
+        if ('touches' in e) {
+            // Touch event - could use e.touches[0].clientX, e.touches[0].clientY
         } else {
-            clientX = e.clientX;
-            clientY = e.clientY;
+            // Mouse event - could use e.clientX, e.clientY
         }
 
         // Get button center (approximate relative to closest positioned  parent)

@@ -2,23 +2,20 @@
 import { motion } from "framer-motion";
 import { useMemo } from "react";
 
-interface Orb {
-    id: number;
-    x: number;
-    size: number;
-    duration: number;
-    delay: number;
-    hue: number;
-}
-
 export default function RainbowOrbs() {
+    // Seeded pseudo-random for deterministic values
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     const orbs = useMemo(() => {
         return Array.from({ length: 8 }).map((_, i) => ({
             id: i,
-            x: Math.random() * 100,
-            size: Math.random() * 60 + 40,
-            duration: Math.random() * 15 + 20,
-            delay: Math.random() * 10,
+            x: seededRandom(i + 1) * 100,
+            size: seededRandom(i + 10) * 60 + 40,
+            duration: seededRandom(i + 20) * 15 + 20,
+            delay: seededRandom(i + 30) * 10,
             hue: (i * 45) % 360
         }));
     }, []);

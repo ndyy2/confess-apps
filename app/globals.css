@@ -519,3 +519,235 @@ body {
 .animate-pop {
   animation: pop 0.4s ease-out forwards;
 }
+
+/* ===== NEW PREMIUM ANIMATIONS ===== */
+
+/* Sparkle Burst Animation */
+@keyframes sparkle-burst {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scale(1.2) rotate(180deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.animate-sparkle-burst {
+  animation: sparkle-burst 1.5s ease-in-out infinite;
+}
+
+/* Neon Pulse Animation */
+@keyframes neon-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 20px currentColor;
+    opacity: 1;
+  }
+
+  50% {
+    box-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor, 0 0 60px currentColor;
+    opacity: 0.9;
+  }
+}
+
+.animate-neon-pulse {
+  animation: neon-pulse 2s ease-in-out infinite;
+}
+
+/* Float Rotate Animation */
+@keyframes float-rotate {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-15px) rotate(5deg);
+  }
+
+  50% {
+    transform: translateY(-25px) rotate(0deg);
+  }
+
+  75% {
+    transform: translateY(-15px) rotate(-5deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+.animate-float-rotate {
+  animation: float-rotate 6s ease-in-out infinite;
+}
+
+/* Gentle Sway Animation */
+@keyframes gentle-sway {
+
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateX(10px) rotate(2deg);
+  }
+
+  75% {
+    transform: translateX(-10px) rotate(-2deg);
+  }
+}
+
+.animate-gentle-sway {
+  animation: gentle-sway 4s ease-in-out infinite;
+}
+
+/* Text Reveal Animation */
+@keyframes text-reveal {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.animate-text-reveal {
+  animation: text-reveal 1s ease-out forwards;
+}
+
+/* Glow Breathe Animation */
+@keyframes glow-breathe {
+
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px rgba(244, 114, 182, 0.3));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 20px rgba(244, 114, 182, 0.6));
+  }
+}
+
+.animate-glow-breathe {
+  animation: glow-breathe 3s ease-in-out infinite;
+}
+
+/* Typewriter Cursor */
+@keyframes blink-cursor {
+
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-blink-cursor {
+  animation: blink-cursor 1s step-end infinite;
+}
+
+/* ===== ENHANCED RESPONSIVENESS ===== */
+.touch-action-manipulation {
+  touch-action: manipulation;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe area padding for mobile */
+.safe-area-padding {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ===== THEME-SPECIFIC UTILITIES ===== */
+
+/* Elegant Theme */
+.theme-elegant {
+  --theme-primary: #1a1a1a;
+  --theme-secondary: #666666;
+  --theme-accent: #a9a9a9;
+  --theme-bg: #f5f5f5;
+}
+
+/* Floral Theme */
+.theme-floral {
+  --theme-primary: #db2777;
+  --theme-secondary: #f472b6;
+  --theme-accent: #fce7f3;
+  --theme-bg: linear-gradient(135deg, #fff9fb, #ffe4f0);
+}
+
+/* Vintage Theme */
+.theme-vintage {
+  --theme-primary: #8b4513;
+  --theme-secondary: #d4af37;
+  --theme-accent: #fffacd;
+  --theme-bg: #f5e6d3;
+}
+
+/* Futuristic Theme */
+.theme-futuristic {
+  --theme-primary: #00bfff;
+  --theme-secondary: #9370db;
+  --theme-accent: #ff00ff;
+  --theme-bg: #0a0a1a;
+}
+
+/* ===== FONT UTILITIES ===== */
+.font-cursive {
+  font-family: 'Dancing Script', cursive, var(--font-dancing);
+}
+
+.font-script {
+  font-family: 'Dancing Script', cursive, var(--font-dancing);
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* ===== DECORATIVE EFFECTS ===== */
+.paper-texture {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+.wax-seal-shadow {
+  box-shadow:
+    0 4px 8px rgba(139, 0, 0, 0.3),
+    0 8px 16px rgba(0, 0, 0, 0.2),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+}
+
+.holographic-shimmer {
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(0, 191, 255, 0.2) 25%,
+      rgba(147, 112, 219, 0.2) 50%,
+      rgba(255, 0, 255, 0.2) 75%,
+      rgba(255, 255, 255, 0.1) 100%);
+  background-size: 400% 400%;
+  animation: gradient-shift 4s ease infinite;
+}
