@@ -1,8 +1,14 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Sparkles, X } from "lucide-react";
-import type { ConfessionFormData } from "@/types/confession";
+import { X } from "lucide-react";
+import type { ConfessionFormData, DisplayTheme } from "@/types/confession";
+
+// Import theme components
+import ElegantView from "@/components/themes/ElegantView";
+import FloralView from "@/components/themes/FloralView";
+import VintageView from "@/components/themes/VintageView";
+import FuturisticView from "@/components/themes/FuturisticView";
 
 interface ConfessionPreviewProps {
     data: ConfessionFormData | null;
@@ -10,8 +16,53 @@ interface ConfessionPreviewProps {
     onClose: () => void;
 }
 
+// Convert form data to confession-like object for theme components
+const formDataToConfession = (data: ConfessionFormData) => ({
+    id: "preview",
+    recipientName: data.recipientName,
+    senderInitials: data.senderInitials,
+    message: data.message,
+    quote: data.quote,
+    theme: data.theme,
+    displayTheme: data.displayTheme,
+    createdAt: Date.now(),
+});
+
+// Theme background styles
+const themeBackgrounds: Record<DisplayTheme, string> = {
+    elegant: "bg-gradient-to-br from-gray-50 via-white to-gray-100",
+    floral: "bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100",
+    vintage: "bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-100",
+    futuristic: "bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900",
+};
+
 export default function ConfessionPreview({ data, isOpen, onClose }: ConfessionPreviewProps) {
     if (!data) return null;
+
+    const confession = formDataToConfession(data);
+    const displayTheme = data.displayTheme || "elegant";
+    const bgClass = themeBackgrounds[displayTheme];
+
+    // Render the appropriate theme component
+    const renderThemeView = () => {
+        const props = {
+            confession,
+            typedMessage: data.message,
+            isTyping: false,
+        };
+
+        switch (displayTheme) {
+            case "floral":
+                return <FloralView {...props} />;
+            case "vintage":
+                return <VintageView {...props} />;
+            case "futuristic":
+                return <FuturisticView {...props} />;
+            case "elegant":
+            default:
+                return <ElegantView {...props} />;
+        }
+    };
 
     return (
         <AnimatePresence>
@@ -20,74 +71,52 @@ export default function ConfessionPreview({ data, isOpen, onClose }: ConfessionP
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+                    className={`fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 ${bgClass} overflow-y-auto`}
                     onClick={onClose}
                 >
+                    {/* Close button - fixed position */}
+                    <motion.button
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ delay: 0.2 }}
+                        onClick={onClose}
+                        className={`fixed top-4 right-4 z-60 p-3 rounded-full transition-all shadow-lg ${displayTheme === "futuristic"
+                                ? "bg-slate-800/80 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30"
+                                : "bg-white/90 hover:bg-white text-gray-600 border border-gray-200"
+                            }`}
+                    >
+                        <X size={24} />
+                    </motion.button>
+
+                    {/* Preview Label */}
                     <motion.div
-                        initial={{ scale: 0.8, opacity: 0, y: 50 }}
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ delay: 0.1 }}
+                        className={`fixed top-4 left-1/2 -translate-x-1/2 z-60 px-5 py-2 rounded-full text-sm font-bold uppercase tracking-wider shadow-lg ${displayTheme === "futuristic"
+                                ? "bg-gradient-to-r from-cyan-500 to-purple-500 text-white"
+                                : displayTheme === "vintage"
+                                    ? "bg-amber-600 text-white"
+                                    : displayTheme === "floral"
+                                        ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white"
+                                        : "bg-gray-800 text-white"
+                            }`}
+                    >
+                        ✨ Preview Mode
+                    </motion.div>
+
+                    {/* Theme Content Container */}
+                    <motion.div
+                        initial={{ scale: 0.9, opacity: 0, y: 30 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
-                        exit={{ scale: 0.8, opacity: 0, y: 50 }}
-                        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                        className="relative w-full max-w-md glass-strong p-8 rounded-3xl"
+                        exit={{ scale: 0.9, opacity: 0, y: 30 }}
+                        transition={{ type: "spring", damping: 25, stiffness: 200, delay: 0.1 }}
+                        className="w-full max-w-3xl flex items-center justify-center min-h-[80vh] py-16"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        {/* Close button */}
-                        <button
-                            onClick={onClose}
-                            className="absolute top-4 right-4 p-2 rounded-full bg-white/50 hover:bg-white/80 transition-colors"
-                        >
-                            <X size={20} className="text-gray-600" />
-                        </button>
-
-                        {/* Preview Label */}
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-rose-400 text-white text-xs font-bold rounded-full uppercase tracking-wider">
-                            Preview
-                        </div>
-
-                        {/* Decorative corners */}
-                        <div className="absolute top-6 left-6 text-2xl opacity-40">🌸</div>
-                        <div className="absolute top-6 right-10 text-2xl opacity-40">🌸</div>
-
-                        {/* Content */}
-                        <div className="pt-4 text-center">
-                            {/* Recipient name with heartbeat */}
-                            <motion.h2
-                                className="text-3xl font-dancing font-bold text-rose-600 mb-4"
-                                animate={{ scale: [1, 1.02, 1] }}
-                                transition={{ duration: 1.5, repeat: Infinity }}
-                            >
-                                For: {data.recipientName}
-                            </motion.h2>
-
-                            {/* Optional quote */}
-                            {data.quote && (
-                                <motion.p
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="text-gray-500 italic mb-6 text-sm"
-                                >
-                                    "{data.quote}"
-                                </motion.p>
-                            )}
-
-                            {/* Message */}
-                            <div className="glass-pink p-6 rounded-2xl mb-6">
-                                <p className="text-xl font-dancing text-gray-800 leading-relaxed">
-                                    {data.message}
-                                </p>
-                            </div>
-
-                            {/* Sender */}
-                            <div className="flex items-center justify-center gap-2 text-gray-500">
-                                <Heart size={14} fill="currentColor" className="text-rose-400" />
-                                <span className="text-sm">From: {data.senderInitials}</span>
-                                <Sparkles size={14} className="text-amber-400" />
-                            </div>
-                        </div>
-
-                        {/* Bottom decoration */}
-                        <div className="absolute bottom-6 left-6 text-2xl opacity-40">💕</div>
-                        <div className="absolute bottom-6 right-6 text-2xl opacity-40">💕</div>
+                        {renderThemeView()}
                     </motion.div>
                 </motion.div>
             )}

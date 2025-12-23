@@ -1,7 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Heart, Sparkles } from "lucide-react";
+import { FaHeart, FaFeatherAlt, FaPenFancy, FaStamp } from "react-icons/fa";
+import { GiWaxSeal, GiScrollQuill, GiOldKing } from "react-icons/gi";
+import { BsEnvelopePaperHeart } from "react-icons/bs";
 import type { Confession } from "@/types/confession";
 
 interface VintageViewProps {
@@ -10,73 +12,126 @@ interface VintageViewProps {
     isTyping: boolean;
 }
 
+// Animated wax seal
+const WaxSeal = () => (
+    <motion.div
+        className="absolute -top-8 left-1/2 -translate-x-1/2 z-20"
+        initial={{ scale: 0, rotate: -180 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.3 }}
+    >
+        <div className="relative">
+            <div
+                className="w-20 h-20 rounded-full flex items-center justify-center wax-seal-shadow"
+                style={{
+                    background: 'linear-gradient(135deg, #c41e3a 0%, #8b0000 50%, #c41e3a 100%)',
+                }}
+            >
+                <motion.div
+                    animate={{ rotate: [0, 5, -5, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                >
+                    <GiWaxSeal className="text-4xl text-red-200/80" />
+                </motion.div>
+            </div>
+            {/* Wax drips */}
+            <div
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-4 rounded-b-full"
+                style={{ background: 'linear-gradient(180deg, #8b0000, #5c0000)' }}
+            />
+        </div>
+    </motion.div>
+);
+
+// Corner decorations
+const VintageCorner = ({ position }: { position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' }) => {
+    const corners = {
+        'top-left': 'top-3 left-3 border-t-2 border-l-2',
+        'top-right': 'top-3 right-3 border-t-2 border-r-2',
+        'bottom-left': 'bottom-3 left-3 border-b-2 border-l-2',
+        'bottom-right': 'bottom-3 right-3 border-b-2 border-r-2',
+    };
+
+    return (
+        <div className={`absolute w-16 h-16 ${corners[position]} border-amber-600/40`}>
+            <motion.div
+                className="absolute inset-0 flex items-center justify-center text-amber-600/30"
+                animate={{ opacity: [0.3, 0.6, 0.3] }}
+                transition={{ duration: 3, repeat: Infinity }}
+            >
+                ❦
+            </motion.div>
+        </div>
+    );
+};
+
 export default function VintageView({ confession, typedMessage, isTyping }: VintageViewProps) {
     return (
         <motion.div
-            initial={{ opacity: 0, rotateY: -5 }}
-            animate={{ opacity: 1, rotateY: 0 }}
-            transition={{ type: "spring", stiffness: 100 }}
+            initial={{ opacity: 0, rotateY: -8, scale: 0.95 }}
+            animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 80, damping: 18 }}
             className="w-full max-w-2xl mx-4"
-            style={{ perspective: "1000px" }}
+            style={{ perspective: "1200px" }}
         >
             {/* Vintage Letter/Scroll */}
             <div
-                className="relative p-12 sm:p-16 rounded-sm overflow-hidden"
+                className="relative p-10 sm:p-14 rounded-sm overflow-hidden paper-texture"
                 style={{
-                    background: 'linear-gradient(180deg, #fffacd 0%, #f5e6d3 100%)',
+                    background: 'linear-gradient(180deg, #fffacd 0%, #f5e6c8 50%, #ede0b8 100%)',
                     boxShadow: `
-            0 10px 40px rgba(139, 69, 19, 0.3),
+            0 15px 50px rgba(139, 69, 19, 0.25),
+            0 5px 20px rgba(0, 0, 0, 0.15),
             inset 0 0 100px rgba(139, 69, 19, 0.05)
           `,
                     border: '3px solid #8b4513',
-                    borderImage: 'linear-gradient(45deg, #8b4513, #d4af37, #8b4513) 1',
                 }}
             >
-                {/* Paper texture overlay */}
-                <div
-                    className="absolute inset-0 opacity-20 pointer-events-none"
-                    style={{
-                        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-                    }}
-                />
+                <WaxSeal />
 
-                {/* Wax seal decoration */}
-                <motion.div
-                    className="absolute -top-6 left-1/2 -translate-x-1/2 z-20"
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: "spring", delay: 0.3 }}
-                >
-                    <div className="relative w-16 h-16 bg-gradient-to-br from-red-700 to-red-900 rounded-full flex items-center justify-center shadow-lg border-2 border-red-800">
-                        <span className="text-2xl">💌</span>
-                    </div>
-                </motion.div>
+                {/* Corner decorations */}
+                <VintageCorner position="top-left" />
+                <VintageCorner position="top-right" />
+                <VintageCorner position="bottom-left" />
+                <VintageCorner position="bottom-right" />
 
-                {/* Decorative corners */}
-                <div className="absolute top-2 left-2 w-12 h-12 border-t-2 border-l-2 border-amber-600 opacity-40" />
-                <div className="absolute top-2 right-2 w-12 h-12 border-t-2 border-r-2 border-amber-600 opacity-40" />
-                <div className="absolute bottom-2 left-2 w-12 h-12 border-b-2 border-l-2 border-amber-600 opacity-40" />
-                <div className="absolute bottom-2 right-2 w-12 h-12 border-b-2 border-r-2 border-amber-600 opacity-40" />
+                {/* Aged paper edges effect */}
+                <div className="absolute inset-0 pointer-events-none opacity-30">
+                    <div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-amber-900/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 w-full h-4 bg-gradient-to-t from-amber-900/20 to-transparent" />
+                    <div className="absolute top-0 left-0 w-4 h-full bg-gradient-to-r from-amber-900/20 to-transparent" />
+                    <div className="absolute top-0 right-0 w-4 h-full bg-gradient-to-l from-amber-900/20 to-transparent" />
+                </div>
 
-                <div className="relative z-10">
+                <div className="relative z-10 mt-8">
                     {/* Recipient Name */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 0.4 }}
-                        className="text-center mb-8"
+                        transition={{ delay: 0.5 }}
+                        className="text-center mb-6"
                     >
-                        <p className="text-xs uppercase tracking-widest text-amber-700 mb-2 font-serif">Dearest</p>
+                        <p className="text-xs uppercase tracking-[0.2em] text-amber-700/70 mb-2 flex items-center justify-center gap-2">
+                            <GiScrollQuill className="text-amber-600" />
+                            <span>My Dearest</span>
+                            <GiScrollQuill className="text-amber-600 transform scale-x-[-1]" />
+                        </p>
                         <h2 className="text-4xl sm:text-5xl font-script text-amber-900">
                             {confession.recipientName}
                         </h2>
                     </motion.div>
 
-                    {/* Decorative line */}
-                    <div className="flex items-center justify-center mb-6">
-                        <div className="h-px bg-amber-600 flex-1 max-w-[100px]" />
-                        <span className="mx-4 text-amber-600">❦</span>
-                        <div className="h-px bg-amber-600 flex-1 max-w-[100px]" />
+                    {/* Decorative divider */}
+                    <div className="flex items-center justify-center my-6">
+                        <div className="h-px bg-gradient-to-r from-transparent via-amber-600 to-transparent flex-1 max-w-[100px]" />
+                        <motion.div
+                            className="mx-4 text-amber-600"
+                            animate={{ rotate: [0, 360] }}
+                            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                        >
+                            <FaPenFancy />
+                        </motion.div>
+                        <div className="h-px bg-gradient-to-r from-transparent via-amber-600 to-transparent flex-1 max-w-[100px]" />
                     </div>
 
                     {/* Quote */}
@@ -84,10 +139,10 @@ export default function VintageView({ confession, typedMessage, isTyping }: Vint
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ delay: 0.6 }}
-                            className="text-center mb-8 pb-6 border-b border-amber-400/30"
+                            transition={{ delay: 0.7 }}
+                            className="text-center mb-8 px-4"
                         >
-                            <p className="text-amber-700 italic text-sm font-serif">"{confession.quote}"</p>
+                            <p className="text-amber-700/80 italic text-sm font-serif">"{confession.quote}"</p>
                         </motion.div>
                     )}
 
@@ -95,14 +150,14 @@ export default function VintageView({ confession, typedMessage, isTyping }: Vint
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 0.8 }}
-                        className="min-h-[200px] flex items-center justify-center my-8"
+                        transition={{ delay: 0.9 }}
+                        className="min-h-[180px] sm:min-h-[220px] flex items-center justify-center py-4 px-2"
                     >
                         <p className="text-xl sm:text-2xl text-amber-900 leading-relaxed text-center font-script">
                             {isTyping ? typedMessage : confession.message}
                             {isTyping && (
                                 <motion.span
-                                    className="inline-block w-0.5 h-6 bg-amber-900 ml-1 align-middle"
+                                    className="inline-block w-0.5 h-6 bg-amber-800 ml-1 align-middle"
                                     animate={{ opacity: [1, 0] }}
                                     transition={{ duration: 0.7, repeat: Infinity }}
                                 />
@@ -110,24 +165,29 @@ export default function VintageView({ confession, typedMessage, isTyping }: Vint
                         </p>
                     </motion.div>
 
-                    {/* Decorative line */}
+                    {/* Decorative divider */}
                     <div className="flex items-center justify-center my-6">
-                        <div className="h-px bg-amber-600 flex-1 max-w-[100px]" />
-                        <span className="mx-4 text-amber-600">✦</span>
-                        <div className="h-px bg-amber-600 flex-1 max-w-[100px]" />
+                        <div className="h-px bg-gradient-to-r from-transparent via-amber-600 to-transparent flex-1 max-w-[80px]" />
+                        <span className="mx-3 text-amber-600">✦</span>
+                        <div className="h-px bg-gradient-to-r from-transparent via-amber-600 to-transparent flex-1 max-w-[80px]" />
                     </div>
 
                     {/* Sender */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 1 }}
-                        className="text-center mt-8"
+                        transition={{ delay: 1.1 }}
+                        className="text-center"
                     >
-                        <div className="flex items-center justify-center gap-2 text-amber-700">
-                            <Heart size={14} fill="currentColor" />
-                            <span className="text-sm font-serif">Yours truly, {confession.senderInitials}</span>
-                            <Sparkles size={14} className="text-amber-500" />
+                        <div className="flex items-center justify-center gap-3 text-amber-700">
+                            <BsEnvelopePaperHeart className="text-lg" />
+                            <span className="text-sm font-serif italic">Yours faithfully, {confession.senderInitials}</span>
+                            <motion.div
+                                animate={{ scale: [1, 1.2, 1] }}
+                                transition={{ duration: 1.5, repeat: Infinity }}
+                            >
+                                <FaHeart className="text-red-700/70" />
+                            </motion.div>
                         </div>
                     </motion.div>
                 </div>
