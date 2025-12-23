@@ -10,6 +10,7 @@ import TeaserScreen from "@/components/TeaserScreen";
 import ShootingStars from "@/components/ShootingStars";
 import RainbowOrbs from "@/components/RainbowOrbs";
 import LoveParticles from "@/components/LoveParticles";
+import BloomingFlower from "@/components/BloomingFlower";
 import ElegantView from "@/components/themes/ElegantView";
 import FloralView from "@/components/themes/FloralView";
 import VintageView from "@/components/themes/VintageView";
@@ -99,7 +100,7 @@ const FloatingStars = () => {
     );
 };
 
-type Step = "loading" | "teaser" | "envelope" | "message" | "success" | "declined" | "not-found";
+type Step = "loading" | "intro" | "teaser" | "envelope" | "message" | "success" | "declined" | "not-found";
 
 export default function ConfessionPage() {
     const params = useParams();
@@ -119,7 +120,7 @@ export default function ConfessionPage() {
                 const data = await getConfession(params.id as string);
                 if (data) {
                     setConfession(data);
-                    setStep("teaser");
+                    setStep("intro"); // Start with intro animation
                 } else {
                     setStep("not-found");
                 }
@@ -172,8 +173,6 @@ export default function ConfessionPage() {
     const handleEnvelopeOpen = async () => {
         if (confession) {
             await markAsViewed(confession.id);
-            // Play music when envelope opens
-            playMusic();
             setStep("message");
         }
     };
@@ -333,6 +332,14 @@ export default function ConfessionPage() {
             {showParticles && <LoveParticles />}
 
             <AnimatePresence mode="wait">
+                {/* INTRO STEP - Blooming Flower Animation */}
+                {step === "intro" && (
+                    <BloomingFlower
+                        onComplete={() => setStep("teaser")}
+                        duration={2.5}
+                    />
+                )}
+
                 {/* TEASER STEP */}
                 {step === "teaser" && confession && (
                     <TeaserScreen
@@ -374,7 +381,10 @@ export default function ConfessionPage() {
                         )}
 
                         <div className="transform scale-110 sm:scale-125">
-                            <Envelope onOpen={handleEnvelopeOpen} />
+                            <Envelope
+                                onOpen={handleEnvelopeOpen}
+                                onAnimationStart={playMusic}
+                            />
                         </div>
                     </motion.div>
                 )}

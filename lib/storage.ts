@@ -200,5 +200,5 @@ export function deleteConfession(id: string): void {
 // Generate shareable URL
 export function getShareableUrl(id: string): string {
     if (typeof window === "undefined") return "";
-    return `${window.location.origin}/confess/${id}`;
+    return `${window.location.origin}/c/${id}`;
 }

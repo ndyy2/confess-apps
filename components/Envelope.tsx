@@ -4,6 +4,7 @@ import { useState } from "react";
 
 interface EnvelopeProps {
     onOpen: () => void;
+    onAnimationStart?: () => void;
 }
 
 // Sparkle burst component
@@ -48,7 +49,7 @@ const SparkleBurst = ({ isActive }: { isActive: boolean }) => {
     );
 };
 
-export default function Envelope({ onOpen }: EnvelopeProps) {
+export default function Envelope({ onOpen, onAnimationStart }: EnvelopeProps) {
     const [isOpened, setIsOpened] = useState(false);
     const [isShaking, setIsShaking] = useState(false);
     const [showSparkles, setShowSparkles] = useState(false);
@@ -62,6 +63,9 @@ export default function Envelope({ onOpen }: EnvelopeProps) {
             setIsShaking(false);
             setIsOpened(true);
             setShowSparkles(true);
+
+            // Play music when animation starts
+            onAnimationStart?.();
 
             // Delay calling parent onOpen to let the animation play smoothly
             setTimeout(onOpen, 2100);

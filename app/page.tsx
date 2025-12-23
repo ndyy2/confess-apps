@@ -7,6 +7,7 @@ import ConfessionForm from "@/components/ConfessionForm";
 import ConfessionPreview from "@/components/ConfessionPreview";
 import ShootingStars from "@/components/ShootingStars";
 import RainbowOrbs from "@/components/RainbowOrbs";
+import SecurityGate from "@/components/SecurityGate";
 import { saveConfession, getShareableUrl } from "@/lib/storage";
 import type { ConfessionFormData } from "@/types/confession";
 
@@ -85,147 +86,149 @@ export default function CreatorPage() {
   };
 
   return (
-    <main className="min-h-[100dvh] w-full flex flex-col items-center justify-center p-4 sm:p-8 gradient-mesh overflow-hidden font-quicksand selection:bg-rose-200 relative">
-      {/* Background effects */}
-      <FloatingHearts />
-      <RainbowOrbs />
-      <ShootingStars />
+    <SecurityGate>
+      <main className="min-h-[100dvh] w-full flex flex-col items-center justify-center p-4 sm:p-8 gradient-mesh overflow-hidden font-quicksand selection:bg-rose-200 relative">
+        {/* Background effects */}
+        <FloatingHearts />
+        <RainbowOrbs />
+        <ShootingStars />
 
-      {/* Main content */}
-      <div className="relative z-10 w-full max-w-lg mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-10"
-        >
+        {/* Main content */}
+        <div className="relative z-10 w-full max-w-lg mx-auto">
+          {/* Header */}
           <motion.div
-            className="inline-block mb-4"
-            animate={{ rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 4, repeat: Infinity }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-10"
           >
-            <span className="text-5xl">💝</span>
-          </motion.div>
-
-          <h1 className="text-4xl sm:text-5xl font-dancing font-bold bg-gradient-to-r from-rose-500 via-pink-500 to-purple-500 bg-clip-text text-transparent mb-3">
-            HeartWhisper
-          </h1>
-
-          <p className="text-gray-500 font-medium">
-            Create a personal confession link to share with that special someone
-          </p>
-        </motion.div>
-
-        {/* Success Card with URL */}
-        {generatedUrl ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="glass-strong p-8 rounded-3xl text-center"
-          >
-            {/* Celebration emoji */}
             <motion.div
-              className="text-6xl mb-4"
-              animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
+              className="inline-block mb-4"
+              animate={{ rotate: [0, 5, -5, 0] }}
+              transition={{ duration: 4, repeat: Infinity }}
             >
-              🎉
+              <span className="text-5xl">💝</span>
             </motion.div>
 
-            <h2 className="text-2xl font-dancing font-bold text-gray-800 mb-2">
-              Your Confession is Ready!
-            </h2>
+            <h1 className="text-4xl sm:text-5xl font-dancing font-bold bg-gradient-to-r from-rose-500 via-pink-500 to-purple-500 bg-clip-text text-transparent mb-3">
+              HeartWhisper
+            </h1>
 
-            <p className="text-gray-500 mb-6">
-              Share this magical link with your special someone
+            <p className="text-gray-500 font-medium">
+              Create a personal confession link to share with that special someone
             </p>
-
-            {/* URL display */}
-            <div className="bg-rose-50/50 rounded-2xl p-4 mb-6">
-              <p className="text-sm text-rose-600 font-mono break-all">
-                {generatedUrl}
-              </p>
-            </div>
-
-            {/* Action buttons */}
-            <div className="flex gap-3">
-              <motion.button
-                onClick={copyToClipboard}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className={`flex-1 py-3 px-6 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${copied
-                  ? 'bg-green-500 text-white'
-                  : 'bg-gradient-to-r from-rose-500 to-pink-500 text-white'
-                  }`}
-              >
-                {copied ? <Check size={20} /> : <Copy size={20} />}
-                {copied ? 'Copied!' : 'Copy Link'}
-              </motion.button>
-
-              <motion.a
-                href={generatedUrl}
-                target="_blank"
-                rel="noreferrer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="py-3 px-6 rounded-xl font-bold bg-white/70 border-2 border-rose-200 text-rose-600 flex items-center justify-center gap-2"
-              >
-                <ExternalLink size={20} />
-                Preview
-              </motion.a>
-            </div>
-
-            {/* Create another */}
-            <button
-              onClick={() => setGeneratedUrl(null)}
-              className="mt-6 text-gray-400 hover:text-gray-600 text-sm font-medium transition-colors"
-            >
-              Create another confession →
-            </button>
           </motion.div>
-        ) : (
-          // Form Card
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="glass-strong p-8 rounded-3xl"
-            style={{
-              boxShadow: `
+
+          {/* Success Card with URL */}
+          {generatedUrl ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              className="glass-strong p-8 rounded-3xl text-center"
+            >
+              {/* Celebration emoji */}
+              <motion.div
+                className="text-6xl mb-4"
+                animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              >
+                🎉
+              </motion.div>
+
+              <h2 className="text-2xl font-dancing font-bold text-gray-800 mb-2">
+                Your Confession is Ready!
+              </h2>
+
+              <p className="text-gray-500 mb-6">
+                Share this magical link with your special someone
+              </p>
+
+              {/* URL display */}
+              <div className="bg-rose-50/50 rounded-2xl p-4 mb-6">
+                <p className="text-sm text-rose-600 font-mono break-all">
+                  {generatedUrl}
+                </p>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex gap-3">
+                <motion.button
+                  onClick={copyToClipboard}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`flex-1 py-3 px-6 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${copied
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gradient-to-r from-rose-500 to-pink-500 text-white'
+                    }`}
+                >
+                  {copied ? <Check size={20} /> : <Copy size={20} />}
+                  {copied ? 'Copied!' : 'Copy Link'}
+                </motion.button>
+
+                <motion.a
+                  href={generatedUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="py-3 px-6 rounded-xl font-bold bg-white/70 border-2 border-rose-200 text-rose-600 flex items-center justify-center gap-2"
+                >
+                  <ExternalLink size={20} />
+                  Preview
+                </motion.a>
+              </div>
+
+              {/* Create another */}
+              <button
+                onClick={() => setGeneratedUrl(null)}
+                className="mt-6 text-gray-400 hover:text-gray-600 text-sm font-medium transition-colors"
+              >
+                Create another confession →
+              </button>
+            </motion.div>
+          ) : (
+            // Form Card
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="glass-strong p-8 rounded-3xl"
+              style={{
+                boxShadow: `
                 0 25px 60px rgba(244, 114, 182, 0.15),
                 0 10px 30px rgba(0, 0, 0, 0.06),
                 inset 0 1px 0 rgba(255, 255, 255, 0.9)
               `,
-            }}
+              }}
+            >
+              <ConfessionForm
+                onSubmit={handleSubmit}
+                onPreview={handlePreview}
+                isLoading={isLoading}
+              />
+            </motion.div>
+          )}
+
+          {/* Footer */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="text-center text-gray-400 text-sm mt-8 flex items-center justify-center gap-2"
           >
-            <ConfessionForm
-              onSubmit={handleSubmit}
-              onPreview={handlePreview}
-              isLoading={isLoading}
-            />
-          </motion.div>
-        )}
+            <span>Made with</span>
+            <Heart size={14} fill="currentColor" className="text-rose-400" />
+            <span>for romantics everywhere</span>
+            <Sparkles size={14} className="text-amber-400" />
+          </motion.p>
+        </div>
 
-        {/* Footer */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-center text-gray-400 text-sm mt-8 flex items-center justify-center gap-2"
-        >
-          <span>Made with</span>
-          <Heart size={14} fill="currentColor" className="text-rose-400" />
-          <span>for romantics everywhere</span>
-          <Sparkles size={14} className="text-amber-400" />
-        </motion.p>
-      </div>
-
-      {/* Preview Modal */}
-      <ConfessionPreview
-        data={previewData}
-        isOpen={showPreview}
-        onClose={() => setShowPreview(false)}
-      />
-    </main>
+        {/* Preview Modal */}
+        <ConfessionPreview
+          data={previewData}
+          isOpen={showPreview}
+          onClose={() => setShowPreview(false)}
+        />
+      </main>
+    </SecurityGate>
   );
 }
