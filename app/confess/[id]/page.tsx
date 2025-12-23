@@ -10,6 +10,10 @@ import TeaserScreen from "@/components/TeaserScreen";
 import ShootingStars from "@/components/ShootingStars";
 import RainbowOrbs from "@/components/RainbowOrbs";
 import LoveParticles from "@/components/LoveParticles";
+import ElegantView from "@/components/themes/ElegantView";
+import FloralView from "@/components/themes/FloralView";
+import VintageView from "@/components/themes/VintageView";
+import FuturisticView from "@/components/themes/FuturisticView";
 import { getConfession, markAsViewed } from "@/lib/storage";
 import type { Confession } from "@/types/confession";
 
@@ -110,15 +114,18 @@ export default function ConfessionPage() {
 
     // Load confession data
     useEffect(() => {
-        if (params.id) {
-            const data = getConfession(params.id as string);
-            if (data) {
-                setConfession(data);
-                setStep("teaser");
-            } else {
-                setStep("not-found");
+        async function loadConfession() {
+            if (params.id) {
+                const data = await getConfession(params.id as string);
+                if (data) {
+                    setConfession(data);
+                    setStep("teaser");
+                } else {
+                    setStep("not-found");
+                }
             }
         }
+        loadConfession();
     }, [params.id]);
 
     // Typewriter effect
@@ -162,9 +169,9 @@ export default function ConfessionPage() {
         }
     };
 
-    const handleEnvelopeOpen = () => {
+    const handleEnvelopeOpen = async () => {
         if (confession) {
-            markAsViewed(confession.id);
+            await markAsViewed(confession.id);
             // Play music when envelope opens
             playMusic();
             setStep("message");
@@ -372,156 +379,92 @@ export default function ConfessionPage() {
                     </motion.div>
                 )}
 
-                {/* MESSAGE & SUCCESS STEPS */}
+                {/* MESSAGE & SUCCESS STEPS - Theme-based rendering */}
                 {(step === "message" || step === "success") && confession && (
-                    <motion.div
-                        key="content"
-                        initial={{ opacity: 0, scale: 0.9, y: 40 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        transition={{ type: "spring", stiffness: 100, damping: 20 }}
-                        className="w-full max-w-lg sm:max-w-2xl mx-4 glass-strong p-8 sm:p-12 rounded-[2rem] z-20 relative overflow-hidden"
-                        style={{
-                            boxShadow: `
-                0 25px 60px rgba(244, 114, 182, 0.2),
-                0 10px 30px rgba(0, 0, 0, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.8)
-              `,
-                            border: "1px solid rgba(255, 255, 255, 0.5)"
-                        }}
-                    >
-                        {/* Shimmer overlay */}
-                        <motion.div
-                            className="absolute inset-0 pointer-events-none"
-                            style={{ opacity: 0.2 }}
-                        >
-                            <motion.div
-                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent"
-                                animate={{ x: ["-100%", "200%"] }}
-                                transition={{ duration: 4, repeat: Infinity, repeatDelay: 3 }}
+                    <>
+                        {/* Render theme-specific view */}
+                        {confession.displayTheme === 'elegant' && (
+                            <ElegantView
+                                confession={confession}
+                                typedMessage={typedMessage}
+                                isTyping={step === "message"}
                             />
-                        </motion.div>
-
-                        {/* Decorative corners */}
-                        <div className="absolute top-4 left-4 text-2xl opacity-40">🌸</div>
-                        <div className="absolute top-4 right-4 text-2xl opacity-40">🌸</div>
-                        <div className="absolute bottom-4 left-4 text-2xl opacity-40">💕</div>
-                        <div className="absolute bottom-4 right-4 text-2xl opacity-40">💕</div>
-
-                        {/* Decorative tape */}
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-8 bg-rose-200/50 rotate-1 backdrop-blur-sm shadow-sm" />
-
-                        {/* Recipient title with heartbeat */}
-                        <motion.h2
-                            className="text-3xl sm:text-4xl font-dancing font-bold text-rose-600 mb-4"
-                            animate={{ scale: [1, 1.02, 1] }}
-                            transition={{ duration: 1.5, repeat: Infinity }}
-                        >
-                            For: {confession.recipientName}
-                        </motion.h2>
-
-                        {/* Optional quote */}
-                        {confession.quote && (
-                            <p className="text-gray-500 italic mb-6 text-sm">
-                                "{confession.quote}"
-                            </p>
+                        )}
+                        {confession.displayTheme === 'floral' && (
+                            <FloralView
+                                confession={confession}
+                                typedMessage={typedMessage}
+                                isTyping={step === "message"}
+                            />
+                        )}
+                        {confession.displayTheme === 'vintage' && (
+                            <VintageView
+                                confession={confession}
+                                typedMessage={typedMessage}
+                                isTyping={step === "message"}
+                            />
+                        )}
+                        {confession.displayTheme === 'futuristic' && (
+                            <FuturisticView
+                                confession={confession}
+                                typedMessage={typedMessage}
+                                isTyping={step === "message"}
+                            />
                         )}
 
-                        {/* Message */}
-                        <div className="min-h-[160px] sm:min-h-[200px] flex flex-col justify-center relative z-10 py-6">
-                            <p className="text-2xl sm:text-3xl text-gray-800 leading-relaxed font-dancing font-medium tracking-wide">
-                                {step === "message" ? typedMessage : confession.message}
-                                {step === "message" && (
-                                    <motion.span
-                                        className="text-rose-400 ml-1 inline-block w-0.5 h-6 align-middle bg-rose-400"
-                                        animate={{ opacity: [1, 0] }}
-                                        transition={{ duration: 0.7, repeat: Infinity }}
-                                    />
-                                )}
-                            </p>
-                        </div>
-
-                        {/* Sender signature */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.5 }}
-                            className="flex items-center justify-center gap-2 text-gray-500 mt-4"
-                        >
-                            <Heart size={14} fill="currentColor" className="text-rose-400" />
-                            <span className="text-sm font-medium">From: {confession.senderInitials}</span>
-                            <Sparkles size={14} className="text-amber-400" />
-                        </motion.div>
-
-                        {/* Success celebration with WhatsApp Reply */}
-                        {step === "success" && (
+                        {/* WhatsApp Reply Button - shown on success */}
+                        {step === "success" && whatsAppLink && (
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.3 }}
-                                className="mt-8 pt-6 border-t border-rose-200/50"
+                                transition={{ delay: 0.5 }}
+                                className="mt-8 z-30"
                             >
-                                <motion.div
-                                    className="text-4xl mb-4"
-                                    animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
-                                    transition={{ duration: 1.5, repeat: Infinity }}
+                                <motion.a
+                                    href={whatsAppLink}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    whileHover={{ scale: 1.03, y: -2 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    className="inline-flex items-center gap-3 px-8 py-4 text-white rounded-2xl font-bold transition-all group overflow-hidden relative"
+                                    style={{
+                                        background: "linear-gradient(135deg, #25D366 0%, #128C7E 50%, #25D366 100%)",
+                                        backgroundSize: "200% 200%",
+                                        boxShadow: `
+                                            0 10px 30px rgba(37, 211, 102, 0.4),
+                                            0 4px 12px rgba(0, 0, 0, 0.1),
+                                            inset 0 1px 0 rgba(255, 255, 255, 0.25)
+                                        `
+                                    }}
                                 >
-                                    💖
-                                </motion.div>
-                                <p className="text-gray-500 text-sm mb-6">
-                                    Someone special took the courage to confess their feelings 💕
-                                </p>
-
-                                {/* WhatsApp Reply Button */}
-                                {whatsAppLink && (
-                                    <motion.a
-                                        href={whatsAppLink}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: 0.6 }}
-                                        whileHover={{ scale: 1.03, y: -2 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        className="inline-flex items-center gap-3 px-8 py-4 text-white rounded-2xl font-bold transition-all group overflow-hidden"
+                                    {/* Shimmer */}
+                                    <motion.div
+                                        className="absolute inset-0 pointer-events-none"
                                         style={{
-                                            background: "linear-gradient(135deg, #25D366 0%, #128C7E 50%, #25D366 100%)",
-                                            backgroundSize: "200% 200%",
-                                            boxShadow: `
-                        0 10px 30px rgba(37, 211, 102, 0.4),
-                        0 4px 12px rgba(0, 0, 0, 0.1),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.25)
-                      `
+                                            background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%)"
                                         }}
+                                        animate={{ x: ["-150%", "250%"] }}
+                                        transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 2 }}
+                                    />
+                                    <motion.div
+                                        className="relative"
+                                        animate={{ scale: [1, 1.1, 1], rotate: [0, -5, 5, 0] }}
+                                        transition={{ duration: 2, repeat: Infinity }}
                                     >
-                                        {/* Shimmer */}
-                                        <motion.div
-                                            className="absolute inset-0 pointer-events-none"
-                                            style={{
-                                                background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%)"
-                                            }}
-                                            animate={{ x: ["-150%", "250%"] }}
-                                            transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 2 }}
-                                        />
-                                        <motion.div
-                                            className="relative"
-                                            animate={{ scale: [1, 1.1, 1], rotate: [0, -5, 5, 0] }}
-                                            transition={{ duration: 2, repeat: Infinity }}
-                                        >
-                                            <MessageCircle size={24} />
-                                        </motion.div>
-                                        <span className="relative text-lg">Balas via WhatsApp</span>
-                                        <motion.div
-                                            className="relative"
-                                            animate={{ x: [0, 5, 0] }}
-                                            transition={{ duration: 1, repeat: Infinity }}
-                                        >
-                                            <Send size={18} />
-                                        </motion.div>
-                                    </motion.a>
-                                )}
+                                        <MessageCircle size={24} />
+                                    </motion.div>
+                                    <span className="relative text-lg">Balas via WhatsApp</span>
+                                    <motion.div
+                                        className="relative"
+                                        animate={{ x: [0, 5, 0] }}
+                                        transition={{ duration: 1, repeat: Infinity }}
+                                    >
+                                        <Send size={18} />
+                                    </motion.div>
+                                </motion.a>
                             </motion.div>
                         )}
-                    </motion.div>
+                    </>
                 )}
             </AnimatePresence>
 

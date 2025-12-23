@@ -2,9 +2,9 @@
 
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X } from "lucide-react";
+import { Heart, Sparkles, Send, Eye, Music, Upload, Phone, MessageSquare, X, Palette } from "lucide-react";
 import type { ConfessionFormData } from "@/types/confession";
-import { MUSIC_PRESETS } from "@/types/confession";
+import { MUSIC_PRESETS, DISPLAY_THEMES } from "@/types/confession";
 
 interface ConfessionFormProps {
     onSubmit: (data: ConfessionFormData) => void;
@@ -20,6 +20,7 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
         message: "",
         quote: "",
         theme: "blush",
+        displayTheme: "elegant",
         musicUrl: "",
         musicType: "preset",
         whatsappNumber: "",
@@ -235,8 +236,8 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                         type="button"
                         onClick={() => setMusicMode("preset")}
                         className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${musicMode === "preset"
-                                ? "bg-rose-500 text-white"
-                                : "bg-white/50 text-gray-600 hover:bg-white/80"
+                            ? "bg-rose-500 text-white"
+                            : "bg-white/50 text-gray-600 hover:bg-white/80"
                             }`}
                     >
                         🎵 Template
@@ -245,8 +246,8 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                         type="button"
                         onClick={() => setMusicMode("upload")}
                         className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${musicMode === "upload"
-                                ? "bg-rose-500 text-white"
-                                : "bg-white/50 text-gray-600 hover:bg-white/80"
+                            ? "bg-rose-500 text-white"
+                            : "bg-white/50 text-gray-600 hover:bg-white/80"
                             }`}
                     >
                         📤 Upload File
@@ -364,11 +365,45 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
                 </div>
             </div>
 
+            {/* Display Theme Selection */}
+            <div>
+                <label className={labelClasses}>
+                    <Palette size={16} />
+                    <span>Display Style</span>
+                </label>
+                <p className="text-xs text-gray-500 mb-3">Choose how your confession will be presented</p>
+                <div className="grid grid-cols-2 gap-3">
+                    {(Object.keys(DISPLAY_THEMES) as Array<keyof typeof DISPLAY_THEMES>).map((themeKey) => {
+                        const theme = DISPLAY_THEMES[themeKey];
+                        return (
+                            <button
+                                key={theme.id}
+                                type="button"
+                                onClick={() => setFormData({ ...formData, displayTheme: theme.id })}
+                                className={`
+                                    p-4 rounded-xl text-left transition-all duration-300
+                                    ${formData.displayTheme === theme.id
+                                        ? 'bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg scale-[1.02]'
+                                        : 'bg-white/50 text-gray-700 hover:bg-white/80 border-2 border-gray-200'
+                                    }
+                                `}
+                            >
+                                <div className="text-2xl mb-2">{theme.icon}</div>
+                                <div className="font-bold text-sm mb-1">{theme.name}</div>
+                                <div className={`text-xs ${formData.displayTheme === theme.id ? 'text-white/80' : 'text-gray-500'}`}>
+                                    {theme.description}
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
             {/* Theme Selection */}
             <div>
                 <label className={labelClasses}>
                     <span>🎨</span>
-                    <span>Choose Theme</span>
+                    <span>Color Theme</span>
                 </label>
                 <div className="flex gap-3">
                     {(['blush', 'lavender', 'rose'] as const).map((theme) => (

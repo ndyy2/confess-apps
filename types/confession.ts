@@ -1,4 +1,6 @@
 // Confession data types
+export type DisplayTheme = 'elegant' | 'floral' | 'vintage' | 'futuristic'
+
 export interface Confession {
     id: string;
     recipientName: string;
@@ -6,6 +8,7 @@ export interface Confession {
     message: string;
     quote?: string;
     theme: 'blush' | 'lavender' | 'rose';
+    displayTheme: DisplayTheme;
     musicUrl?: string;
     musicType?: 'preset' | 'custom';
     whatsappNumber?: string;
@@ -20,6 +23,7 @@ export interface ConfessionFormData {
     message: string;
     quote?: string;
     theme: 'blush' | 'lavender' | 'rose';
+    displayTheme: DisplayTheme;
     musicUrl?: string;
     musicType?: 'preset' | 'custom';
     whatsappNumber?: string;
@@ -51,3 +55,35 @@ export const MUSIC_PRESETS = [
     { id: 'sweet', label: '🎶 Sweet Melody', url: '/music/sweet.mp3' },
     { id: 'dreamy', label: '✨ Dreamy Vibes', url: '/music/dreamy.mp3' },
 ] as const;
+
+// Display theme configurations
+export const DISPLAY_THEMES = {
+    elegant: {
+        id: 'elegant',
+        name: 'Elegant Minimalist',
+        description: 'Clean, sophisticated, timeless',
+        icon: '✨',
+        preview: '/previews/elegant.png',
+    },
+    floral: {
+        id: 'floral',
+        name: 'Dreamy Floral',
+        description: 'Whimsical, romantic, nature-inspired',
+        icon: '🌸',
+        preview: '/previews/floral.png',
+    },
+    vintage: {
+        id: 'vintage',
+        name: 'Vintage Nostalgic',
+        description: 'Retro, warm, storytelling',
+        icon: '📜',
+        preview: '/previews/vintage.png',
+    },
+    futuristic: {
+        id: 'futuristic',
+        name: 'Modern Futuristic',
+        description: 'Bold, tech-inspired, dynamic',
+        icon: '🚀',
+        preview: '/previews/futuristic.png',
+    },
+} as const;

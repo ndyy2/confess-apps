@@ -55,13 +55,16 @@ export default function CreatorPage() {
   const handleSubmit = async (data: ConfessionFormData) => {
     setIsLoading(true);
 
-    // Simulate network delay for UX
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    const confession = saveConfession(data);
-    const url = getShareableUrl(confession.id);
-    setGeneratedUrl(url);
-    setIsLoading(false);
+    try {
+      const confession = await saveConfession(data);
+      const url = getShareableUrl(confession.id);
+      setGeneratedUrl(url);
+    } catch (error) {
+      console.error('Failed to save confession:', error);
+      alert('Failed to create confession. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handlePreview = (data: ConfessionFormData) => {
@@ -151,8 +154,8 @@ export default function CreatorPage() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className={`flex-1 py-3 px-6 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${copied
-                    ? 'bg-green-500 text-white'
-                    : 'bg-gradient-to-r from-rose-500 to-pink-500 text-white'
+                  ? 'bg-green-500 text-white'
+                  : 'bg-gradient-to-r from-rose-500 to-pink-500 text-white'
                   }`}
               >
                 {copied ? <Check size={20} /> : <Copy size={20} />}
