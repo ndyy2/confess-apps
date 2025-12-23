@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Quicksand, Dancing_Script } from "next/font/google"; // Import fonts
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({
         className={`${quicksand.variable} ${dancingScript.variable} antialiased bg-pink-50`}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );
