@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { Heart, Sparkles, Star, Volume2, VolumeX, MessageCircle, Send } from "lucide-react";
+import { Heart, Volume2, VolumeX, MessageCircle, Send } from "lucide-react";
 import Envelope from "@/components/Envelope";
 import TeaserScreen from "@/components/TeaserScreen";
 import ShootingStars from "@/components/ShootingStars";
@@ -20,15 +20,21 @@ import type { Confession } from "@/types/confession";
 
 // Floating hearts background
 const FloatingHearts = () => {
+    // Use deterministic values based on index (seeded pseudo-random)
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     const hearts = useMemo(() =>
         Array.from({ length: 12 }).map((_, i) => ({
             id: i,
-            x: Math.random() * 100,
-            scale: Math.random() * 0.4 + 0.2,
-            duration: Math.random() * 15 + 20,
-            delay: Math.random() * 10,
+            x: seededRandom(i + 1) * 100,
+            scale: seededRandom(i + 10) * 0.4 + 0.2,
+            duration: seededRandom(i + 20) * 15 + 20,
+            delay: seededRandom(i + 30) * 10,
             emoji: ["❤️", "💖", "💕", "🌸", "🤍"][i % 5],
-            wobble: Math.random() * 20 - 10
+            wobble: seededRandom(i + 40) * 20 - 10
         })), []);
 
     return (
@@ -66,11 +72,16 @@ const FloatingHearts = () => {
 
 // Floating stars decoration
 const FloatingStars = () => {
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     const stars = useMemo(() =>
         Array.from({ length: 6 }).map((_, i) => ({
             id: i,
-            x: Math.random() * 90 + 5,
-            y: Math.random() * 90 + 5,
+            x: seededRandom(i + 50) * 90 + 5,
+            y: seededRandom(i + 60) * 90 + 5,
             delay: i * 0.8,
             size: ["text-xs", "text-sm", "text-base"][i % 3]
         })), []);
@@ -254,7 +265,7 @@ export default function ConfessionPage() {
                     Confession Not Found
                 </h1>
                 <p className="text-gray-500 mb-6">
-                    This link may have expired or doesn't exist.
+                    This link may have expired or does not exist.
                 </p>
                 <button
                     onClick={() => router.push("/")}

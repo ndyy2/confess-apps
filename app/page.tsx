@@ -13,13 +13,19 @@ import type { ConfessionFormData } from "@/types/confession";
 
 // Floating hearts background
 const FloatingHearts = () => {
+  // Seeded pseudo-random for deterministic values
+  const seededRandom = (seed: number) => {
+    const x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
   const hearts = useMemo(() =>
     Array.from({ length: 10 }).map((_, i) => ({
       id: i,
-      x: Math.random() * 100,
-      scale: Math.random() * 0.3 + 0.2,
-      duration: Math.random() * 15 + 20,
-      delay: Math.random() * 10,
+      x: seededRandom(i + 1) * 100,
+      scale: seededRandom(i + 10) * 0.3 + 0.2,
+      duration: seededRandom(i + 20) * 15 + 20,
+      delay: seededRandom(i + 30) * 10,
       emoji: ["❤️", "💖", "💕", "🌸", "🤍"][i % 5],
     })), []);
 

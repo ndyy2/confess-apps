@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, Eye, EyeOff, Heart } from "lucide-react";
 
@@ -14,23 +14,21 @@ const STORAGE_KEY = "heartwhisper_security_code";
 const SESSION_KEY = "heartwhisper_authenticated";
 
 export default function SecurityGate({ children }: SecurityGateProps) {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+    // Use lazy initialization to check session storage
+    const [isAuthenticated, setIsAuthenticated] = useState(() => {
+        if (typeof window === "undefined") return false;
+        return sessionStorage.getItem(SESSION_KEY) === "true";
+    });
+    const [isLoading, setIsLoading] = useState(() => {
+        if (typeof window === "undefined") return true;
+        return false; // If we can check sessionStorage, we're not loading
+    });
     const [inputCode, setInputCode] = useState("");
     const [showCode, setShowCode] = useState(false);
     const [error, setError] = useState("");
     const [isSettingUp, setIsSettingUp] = useState(false);
     const [newCode, setNewCode] = useState("");
     const [confirmCode, setConfirmCode] = useState("");
-
-    useEffect(() => {
-        // Check if already authenticated in this session
-        const sessionAuth = sessionStorage.getItem(SESSION_KEY);
-        if (sessionAuth === "true") {
-            setIsAuthenticated(true);
-        }
-        setIsLoading(false);
-    }, []);
 
     const getStoredCode = (): string => {
         if (typeof window === "undefined") return DEFAULT_CODE;

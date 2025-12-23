@@ -15,12 +15,18 @@ interface ElegantViewProps {
 
 // Subtle floating sparkles
 const FloatingSparkles = () => {
+    // Seeded pseudo-random for deterministic values
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     const sparkles = Array.from({ length: 6 }).map((_, i) => ({
         id: i,
         x: 10 + (i * 15),
-        y: 20 + Math.random() * 60,
+        y: 20 + seededRandom(i + 1) * 60,
         delay: i * 0.5,
-        size: 12 + Math.random() * 8,
+        size: 12 + seededRandom(i + 10) * 8,
     }));
 
     return (

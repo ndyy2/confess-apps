@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FaHeart, FaFeatherAlt, FaPenFancy, FaStamp } from "react-icons/fa";
-import { GiWaxSeal, GiScrollQuill, GiOldKing } from "react-icons/gi";
+import { FaHeart, FaPenFancy } from "react-icons/fa";
+import { GiWaxSeal, GiScrollQuill } from "react-icons/gi";
 import { BsEnvelopePaperHeart } from "react-icons/bs";
 import type { Confession } from "@/types/confession";
 import PhotoGallery from "@/components/PhotoGallery";
@@ -143,7 +143,7 @@ export default function VintageView({ confession, typedMessage, isTyping }: Vint
                             transition={{ delay: 0.7 }}
                             className="text-center mb-8 px-4"
                         >
-                            <p className="text-amber-700/80 italic text-sm font-serif">"{confession.quote}"</p>
+                            <p className="text-amber-700/80 italic text-sm font-serif">&quot;{confession.quote}&quot;</p>
                         </motion.div>
                     )}
 

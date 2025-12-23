@@ -211,7 +211,7 @@ export default function ConfessionForm({ onSubmit, onPreview, isLoading }: Confe
             {/* Optional Quote */}
             <div>
                 <label className={labelClasses}>
-                    <span className="text-lg">"</span>
+                    <span className="text-lg">&quot;</span>
                     <span>Optional Quote</span>
                     <span className="text-xs text-gray-400 font-normal">(Optional)</span>
                 </label>

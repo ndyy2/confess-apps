@@ -11,6 +11,12 @@ interface BloomingFlowerProps {
 export default function BloomingFlower({ onComplete, duration = 2.5 }: BloomingFlowerProps) {
     const [isComplete, setIsComplete] = useState(false);
 
+    // Seeded pseudo-random for deterministic values
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     useEffect(() => {
         const timer = setTimeout(() => {
             setIsComplete(true);
@@ -45,8 +51,8 @@ export default function BloomingFlower({ onComplete, duration = 2.5 }: BloomingF
                         key={i}
                         className="absolute w-2 h-2 rounded-full bg-pink-200/50"
                         style={{
-                            left: `${Math.random() * 100}%`,
-                            top: `${Math.random() * 100}%`,
+                            left: `${seededRandom(i + 100) * 100}%`,
+                            top: `${seededRandom(i + 200) * 100}%`,
                         }}
                         initial={{ opacity: 0, scale: 0 }}
                         animate={{

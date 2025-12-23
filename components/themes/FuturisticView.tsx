@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FaHeart, FaRocket, FaRegStar } from "react-icons/fa";
+import { FaHeart } from "react-icons/fa";
 import { HiSparkles } from "react-icons/hi";
 import { BsLightningChargeFill } from "react-icons/bs";
-import { RiAliensFill, RiSpaceShipFill } from "react-icons/ri";
+import { RiSpaceShipFill } from "react-icons/ri";
 import { IoMdPlanet } from "react-icons/io";
 import type { Confession } from "@/types/confession";
 import PhotoGallery from "@/components/PhotoGallery";
@@ -17,11 +17,17 @@ interface FuturisticViewProps {
 
 // Enhanced orbiting particles
 const OrbitingParticles = () => {
+    // Seeded pseudo-random for deterministic values
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     const particles = Array.from({ length: 8 }).map((_, i) => ({
         id: i,
         angle: (i * 45) * (Math.PI / 180),
         delay: i * 0.15,
-        size: 6 + Math.random() * 4,
+        size: 6 + seededRandom(i + 50) * 4,
         color: ['#00bfff', '#9370db', '#ff00ff', '#00ff88'][i % 4],
     }));
 
@@ -201,7 +207,7 @@ export default function FuturisticView({ confession, typedMessage, isTyping }: F
                             transition={{ delay: 0.4 }}
                             className="text-center mb-6"
                         >
-                            <p className="text-cyan-300/80 italic text-sm font-mono">// {confession.quote}</p>
+                            <p className="text-cyan-300/80 italic text-sm font-mono">{/* Futuristic quote prefix */}{"//"} {confession.quote}</p>
                         </motion.div>
                     )}
 

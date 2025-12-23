@@ -15,14 +15,20 @@ interface FloralViewProps {
 
 // Enhanced floating petals with better physics
 const FloatingPetals = () => {
+    // Seeded pseudo-random for deterministic values
+    const seededRandom = (seed: number) => {
+        const x = Math.sin(seed * 12.9898) * 43758.5453;
+        return x - Math.floor(x);
+    };
+
     const petals = Array.from({ length: 15 }).map((_, i) => ({
         id: i,
         emoji: ["🌸", "🌺", "🌼", "🌻", "💮", "🌷"][i % 6],
-        x: Math.random() * 100,
+        x: seededRandom(i + 1) * 100,
         delay: i * 0.4,
-        duration: 10 + Math.random() * 6,
-        size: 16 + Math.random() * 16,
-        wobbleX: (Math.random() - 0.5) * 60,
+        duration: 10 + seededRandom(i + 10) * 6,
+        size: 16 + seededRandom(i + 20) * 16,
+        wobbleX: (seededRandom(i + 30) - 0.5) * 60,
     }));
 
     return (
@@ -175,7 +181,7 @@ export default function FloralView({ confession, typedMessage, isTyping }: Flora
                             transition={{ delay: 0.4 }}
                             className="text-center mb-6"
                         >
-                            <p className="text-pink-500/80 italic text-sm font-medium">"{confession.quote}"</p>
+                            <p className="text-pink-500/80 italic text-sm font-medium">&quot;{confession.quote}&quot;</p>
                         </motion.div>
                     )}
 

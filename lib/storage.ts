@@ -45,7 +45,7 @@ function fromSupabase(data: SupabaseConfession): Confession {
 }
 
 // Convert app format to Supabase format
-function toSupabase(confession: Confession): Omit<SupabaseConfession, 'created_at' | 'viewed_at'> & { created_at?: string; viewed_at?: string } {
+function toSupabase(confession: Confession): SupabaseConfession {
     return {
         id: confession.id,
         recipient_name: confession.recipientName,

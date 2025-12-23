@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, X, ImagePlus, Check } from "lucide-react";
+import { X, ImagePlus, Check } from "lucide-react";
 import type { PhotoItem, PhotoFrame } from "@/types/confession";
 import { PHOTO_FRAMES } from "@/types/confession";
 
@@ -156,8 +156,8 @@ export default function PhotoUploader({ photos, onChange, maxPhotos = 5 }: Photo
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => handleFrameChange(selectedIndex, frameConfig.id as PhotoFrame)}
                                     className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-all ${photos[selectedIndex].frame === frameConfig.id
-                                            ? "bg-rose-500 text-white shadow-md"
-                                            : "bg-white/70 border border-rose-200 text-gray-700 hover:bg-rose-50"
+                                        ? "bg-rose-500 text-white shadow-md"
+                                        : "bg-white/70 border border-rose-200 text-gray-700 hover:bg-rose-50"
                                         }`}
                                 >
                                     <span>{frameConfig.icon}</span>

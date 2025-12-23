@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Heart, Lock, Unlock } from "lucide-react";
+import { Lock, Unlock } from "lucide-react";
 import { useState } from "react";
 
 interface HeartRevealProps {
