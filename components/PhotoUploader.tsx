@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ImagePlus, Check } from "lucide-react";
+import { X, ImagePlus, Check, Loader2 } from "lucide-react";
 import type { PhotoItem, PhotoFrame } from "@/types/confession";
 import { PHOTO_FRAMES } from "@/types/confession";
 
@@ -10,6 +10,7 @@ interface PhotoUploaderProps {
     photos: PhotoItem[];
     onChange: (photos: PhotoItem[]) => void;
     maxPhotos?: number;
+    confessionId: string;
 }
 
 // Photo frame preview component
@@ -39,29 +40,57 @@ const FramedPhoto = ({ url, frame, size = "md" }: { url: string; frame: PhotoFra
     );
 };
 
-export default function PhotoUploader({ photos, onChange, maxPhotos = 5 }: PhotoUploaderProps) {
+export default function PhotoUploader({ photos, onChange, maxPhotos = 5, confessionId }: PhotoUploaderProps) {
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (!files || photos.length >= maxPhotos) return;
 
-        Array.from(files).forEach((file) => {
-            if (photos.length >= maxPhotos) return;
+        setIsUploading(true);
+
+        const uploadPromises = Array.from(files).slice(0, maxPhotos - photos.length).map(async (file) => {
             if (file.size > 2 * 1024 * 1024) {
                 alert("File terlalu besar. Maksimal 2MB per foto.");
-                return;
+                return null;
             }
 
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const url = e.target?.result as string;
-                const newPhoto: PhotoItem = { url, frame: "rounded" };
-                onChange([...photos, newPhoto]);
-            };
-            reader.readAsDataURL(file);
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', 'image');
+            formData.append('confessionId', confessionId);
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.error || 'Gagal upload foto');
+                    return null;
+                }
+
+                return { url: data.url, frame: "rounded" as PhotoFrame };
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Gagal upload foto');
+                return null;
+            }
         });
+
+        const results = await Promise.all(uploadPromises);
+        const newPhotos = results.filter((p): p is PhotoItem => p !== null);
+
+        if (newPhotos.length > 0) {
+            onChange([...photos, ...newPhotos]);
+        }
+
+        setIsUploading(false);
 
         // Reset input
         if (fileInputRef.current) {
@@ -116,13 +145,18 @@ export default function PhotoUploader({ photos, onChange, maxPhotos = 5 }: Photo
                 {photos.length < maxPhotos && (
                     <motion.button
                         type="button"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => fileInputRef.current?.click()}
-                        className="w-24 h-24 rounded-2xl border-2 border-dashed border-rose-200 bg-rose-50/50 flex flex-col items-center justify-center gap-1 text-rose-400 hover:border-rose-300 hover:bg-rose-100/50 transition-all"
+                        whileHover={{ scale: isUploading ? 1 : 1.05 }}
+                        whileTap={{ scale: isUploading ? 1 : 0.95 }}
+                        onClick={() => !isUploading && fileInputRef.current?.click()}
+                        disabled={isUploading}
+                        className={`w-24 h-24 rounded-2xl border-2 border-dashed border-rose-200 bg-rose-50/50 flex flex-col items-center justify-center gap-1 text-rose-400 transition-all ${isUploading ? 'opacity-70 cursor-wait' : 'hover:border-rose-300 hover:bg-rose-100/50'}`}
                     >
-                        <ImagePlus size={24} />
-                        <span className="text-xs">{photos.length}/{maxPhotos}</span>
+                        {isUploading ? (
+                            <Loader2 size={24} className="animate-spin" />
+                        ) : (
+                            <ImagePlus size={24} />
+                        )}
+                        <span className="text-xs">{isUploading ? 'Uploading...' : `${photos.length}/${maxPhotos}`}</span>
                     </motion.button>
                 )}
             </div>

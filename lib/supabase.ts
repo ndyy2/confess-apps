@@ -41,3 +41,49 @@ export const isSupabaseConfigured = () => {
     return supabaseUrl !== 'https://placeholder.supabase.co' &&
         supabaseAnonKey !== 'placeholder-key'
 }
+
+// Storage bucket name for confessions
+export const STORAGE_BUCKET = 'confessions'
+
+// Upload file to Supabase Storage
+export async function uploadToStorage(
+    path: string,
+    file: Buffer,
+    contentType: string
+): Promise<{ url: string | null; error: string | null }> {
+    if (!isSupabaseConfigured()) {
+        return { url: null, error: 'Supabase not configured' }
+    }
+
+    try {
+        const { data, error } = await supabase.storage
+            .from(STORAGE_BUCKET)
+            .upload(path, file, {
+                contentType,
+                upsert: true, // Overwrite if exists
+            })
+
+        if (error) {
+            console.error('Storage upload error:', error)
+            return { url: null, error: error.message }
+        }
+
+        // Get public URL
+        const { data: urlData } = supabase.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(data.path)
+
+        return { url: urlData.publicUrl, error: null }
+    } catch (error) {
+        console.error('Storage upload exception:', error)
+        return { url: null, error: 'Failed to upload file' }
+    }
+}
+
+// Get public URL for a file in storage
+export function getStorageUrl(path: string): string {
+    const { data } = supabase.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(path)
+    return data.publicUrl
+}
